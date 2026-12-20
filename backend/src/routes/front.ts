@@ -2,7 +2,7 @@
 import { Router, type Request } from 'express';
 import type { CalendarEvent, QueueEntry, RoleId } from '../../../frontend/src/types/index.js';
 import { audit } from '../audit.js';
-import { COOKIE, R, actorOf, allow, cookieSecure, destroySession, roleOf, signInWithPassword, tokenOf } from '../auth.js';
+import { COOKIE, R, actorOf, allow, cookieSecure, destroySession, isPrivateRole, roleOf, signInWithPassword, tokenOf } from '../auth.js';
 import { config } from '../config.js';
 import { addDecide, find, notify, recordApproval, resolveDecide } from '../domain.js';
 import { fail, requireFields } from '../errors.js';
@@ -23,7 +23,7 @@ front.post('/auth/sign-in', async (req, res) => {
 
 front.post('/auth/sign-out', (req, res) => {
   // Private-environment sessions are not written to the official ledger (ARC-04).
-  if (req.session && req.session.user.role !== 'ROLE-11') audit(actorOf(req), 'auth.sign_out', 'session');
+  if (req.session && !isPrivateRole(req.session.user.role)) audit(actorOf(req), 'auth.sign_out', 'session');
   destroySession(tokenOf(req));
   res.clearCookie(COOKIE, { path: '/', httpOnly: true, sameSite: 'lax', secure: cookieSecure(req) });
   res.status(204).end();

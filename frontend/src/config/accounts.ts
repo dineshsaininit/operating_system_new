@@ -1,3 +1,5 @@
+import type { RoleId } from '../types/index.js';
+
 /**
  * Sign-in usernames, shared by the backend (credentials, sign-in) and the frontend (mock sign-in, demo list).
  * Short and named by job, never by person. Accounts created later (approved access requests) fall back to
@@ -16,7 +18,16 @@ export const ACCOUNT_USERNAMES: Readonly<Record<string, string>> = {
   'U-10': 'auditor',
   'U-11': 'private',
   'U-12': 'je-ward1',
+  // Staff of the owner's private businesses (ROLE-14). They sign in to the private app only.
+  'U-13': 'civil-manager',
+  'U-14': 'billboard-firm',
+  'U-15': 'accountant',
+  'U-16': 'ca',
 };
+
+/** Roles that get a private session: the owner, and the staff of the owner's private businesses. */
+export const PRIVATE_ROLES: readonly RoleId[] = ['ROLE-11', 'ROLE-14'];
+export const isPrivateRole = (role: RoleId | undefined): boolean => !!role && PRIVATE_ROLES.includes(role);
 
 export const usernameOf = (u: { id: string }): string => ACCOUNT_USERNAMES[u.id] ?? u.id.toLowerCase();
 

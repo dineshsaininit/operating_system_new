@@ -88,11 +88,11 @@ export function viewAccess(s: Business, p: Person) {
 }
 
 /** The owner's list of things waiting, worst first. Codes and amounts only; the screen writes the words. */
-export interface Waiting { code: 'forecast_over' | 'bill_held' | 'change_open' | 'permit_soon' | 'statement_held' | 'match_review' | 'sign_payment' | 'check_bank' | 'disputed' | 'rent_late' | 'lease_review'; level: 'red' | 'amber'; entity: string; area: Area; name: string; amount?: number; on?: string }
+export interface Waiting { code: 'forecast_over' | 'bill_held' | 'change_open' | 'permit_soon' | 'statement_held' | 'match_review' | 'sign_payment' | 'check_bank' | 'disputed' | 'rent_late' | 'lease_review'; level: 'red' | 'amber'; entity: string; area: Area; project?: string; name: string; amount?: number; on?: string }
 export function viewWaiting(s: Business, p: Person, today: string): Waiting[] {
   const out: Waiting[] = [];
-  for (const x of s.projects) { const f = projectFigures(s, x); if (f.over) out.push({ code: 'forecast_over', level: 'red', entity: x.entity, area: 'civil', name: x.name, amount: f.over }); for (const c of x.changes) if (c.status === 'proposed') out.push({ code: 'change_open', level: 'amber', entity: x.entity, area: 'civil', name: c.title, amount: c.amount }); }
-  for (const b of s.bills) if (b.status === 'held') out.push({ code: 'bill_held', level: 'amber', entity: s.projects.find((x) => x.id === b.project)!.entity, area: 'civil', name: s.vendors.find((v) => v.id === b.vendor)!.name, amount: b.amount });
+  for (const x of s.projects) { const f = projectFigures(s, x); if (f.over) out.push({ code: 'forecast_over', level: 'red', entity: x.entity, area: 'civil', project: x.id, name: x.name, amount: f.over }); for (const c of x.changes) if (c.status === 'proposed') out.push({ code: 'change_open', level: 'amber', entity: x.entity, area: 'civil', project: x.id, name: c.title, amount: c.amount }); }
+  for (const b of s.bills) if (b.status === 'held') out.push({ code: 'bill_held', level: 'amber', entity: s.projects.find((x) => x.id === b.project)!.entity, area: 'civil', project: b.project, name: s.vendors.find((v) => v.id === b.vendor)!.name, amount: b.amount });
   for (const f of s.faces) { const on = f.permitTo < f.agreementTo ? f.permitTo : f.agreementTo, d = daysTo(today, on); if (d <= 30) out.push({ code: 'permit_soon', level: d < 0 ? 'red' : 'amber', entity: f.payingFirm, area: 'billboard', name: f.label, on }); }
   for (const x of s.statements) if (x.status === 'quarantined') out.push({ code: 'statement_held', level: 'amber', entity: s.bankAccounts.find((a) => a.id === x.account)!.entity, area: 'books', name: x.file });
   for (const x of s.settlements) if (x.state === 'review') out.push({ code: 'match_review', level: 'amber', entity: x.entity, area: 'books', name: x.providerRef, amount: x.gross - x.fee });
@@ -100,7 +100,8 @@ export function viewWaiting(s: Business, p: Person, today: string): Waiting[] {
   for (const x of s.parcels) if (x.title === 'disputed') out.push({ code: 'disputed', level: 'red', entity: x.shares[0].holder, area: 'property', name: x.name });
   for (const d of s.dues) if (d.kind === 'rent' && d.dueOn < today && dueLeft(d) > 0) { const f = s.flats.find((k) => k.id === d.asset); out.push({ code: 'rent_late', level: 'red', entity: d.entity, area: 'property', name: f ? `${f.building}, ${f.unit}` : '', amount: dueLeft(d), on: d.dueOn }); }
   for (const l of s.leases) if (l.status === 'needs_review') { const f = s.flats.find((k) => k.id === l.flat)!; out.push({ code: 'lease_review', level: 'amber', entity: f.shares[0].holder, area: 'property', name: `${f.building}, ${f.unit}` }); }
-  return out.filter((w) => can(s, p, w.entity, w.area)).sort((a, b) => Number(b.level === 'red') - Number(a.level === 'red'));
+  // A project manager sees only the projects granted to them, not the names or overruns of the others.
+  return out.filter((w) => can(s, p, w.entity, w.area, w.project)).sort((a, b) => Number(b.level === 'red') - Number(a.level === 'red'));
 }
 export type CivilView = ReturnType<typeof viewCivil>;
 export type BillboardView = ReturnType<typeof viewBillboard>;

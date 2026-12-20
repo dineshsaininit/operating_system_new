@@ -11,7 +11,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path from 'node:path';
 import type { AppNotification, RoleId, Session } from '../../frontend/src/types/index.js';
 import { config } from './config.js';
-import { createSeed, type Seed } from './seed.js';
+import type { Business } from '../../frontend/src/shared/business/types.js';
+import { createBusinessSeed, emptyBusiness } from '../../frontend/src/shared/business/seed.js';
+import { mumbaiDay } from '../../frontend/src/shared/business/rules.js';
+import { createSeed, privateStaff, type Seed } from './seed.js';
 import { rechain } from './audit.js';
 
 const PRIVATE_KEYS = ['privateDues', 'holdings', 'liabilities', 'policies', 'vault', 'familyEvents', 'expenses', 'compliance'] as const;
@@ -49,8 +52,11 @@ export type OfficialDb = Omit<Seed, PrivateKey | 'notifications'> & {
   seededAt: string;
 };
 
-/** The private store keeps its own sessions: an official token can never open private data and vice versa. */
-export type PrivateDb = Pick<Seed, PrivateKey> & { sessions: Record<string, StoredSession>; seededAt: string };
+/**
+ * The private store keeps its own sessions: an official token can never open private data and vice versa.
+ * `business` holds the owner's private companies, property and books (master plan pages 5 to 7).
+ */
+export type PrivateDb = Pick<Seed, PrivateKey> & { business: Business; sessions: Record<string, StoredSession>; seededAt: string };
 
 class JsonStore<T> {
   private data!: T;
@@ -96,7 +102,23 @@ function freshOfficial(): OfficialDb {
 
 function freshPrivate(): PrivateDb {
   const s = createSeed();
-  return { privateDues: s.privateDues, holdings: s.holdings, liabilities: s.liabilities, policies: s.policies, vault: s.vault, familyEvents: s.familyEvents, expenses: s.expenses, compliance: s.compliance, sessions: {}, seededAt: new Date().toISOString() };
+  return { privateDues: s.privateDues, holdings: s.holdings, liabilities: s.liabilities, policies: s.policies, vault: s.vault, familyEvents: s.familyEvents, expenses: s.expenses, compliance: s.compliance, business: createBusinessSeed(mumbaiDay()), sessions: {}, seededAt: new Date().toISOString() };
+}
+
+/**
+ * Stores written before the private businesses existed. The private one gets an empty business (the sample
+ * only in demo mode). The official one gets the private staff accounts it is missing, so they can sign in.
+ */
+function upgrade() {
+  const p = priv.get();
+  if (!p.business) { p.business = config.demoMode ? createBusinessSeed(mumbaiDay()) : emptyBusiness(); priv.save(); }
+  const users = official.get().users;
+  let added = 0;
+  for (const u of privateStaff()) {
+    const same = users.find((x) => x.id === u.id);
+    if (!same) { users.push(u); added += 1; } else if (same.role !== u.role) console.warn(`[store] ${u.id} is already used by another account; the private staff account is not added`);
+  }
+  if (added) official.save();
 }
 
 let official: JsonStore<OfficialDb>;
@@ -105,12 +127,23 @@ let priv: JsonStore<PrivateDb>;
 export function initStores(dataDir = config.dataDir) {
   official = new JsonStore(path.join(dataDir, 'official.json'), freshOfficial).load();
   priv = new JsonStore(path.join(dataDir, 'private.json'), freshPrivate).load();
+  upgrade();
 }
 
 export const db = () => official.get();
 export const save = () => official.save();
 export const pdb = () => priv.get();
 export const savePrivate = () => priv.save();
+
+/**
+ * Replace the private businesses and write the store to disk. If the write fails, the business held in memory
+ * goes back to what it was, so a failed save never leaves half a change behind.
+ */
+export function commitBusiness(next: Business) {
+  const p = priv.get(), before = p.business;
+  p.business = next;
+  try { priv.save(); } catch (e) { p.business = before; throw e; }
+}
 
 /** Restore the synthetic dataset. Active sessions are kept so the person who pressed "reset" stays signed in. */
 export function resetAll() {
