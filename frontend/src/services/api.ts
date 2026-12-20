@@ -615,14 +615,10 @@ export const api = {
     family: () => call<FamilyEvent[]>({ method: 'GET', path: '/private/family-events' }, () => db.familyEvents),
     addFamilyEvent: (e: Omit<FamilyEvent, 'id'>) => call({ method: 'POST', path: '/private/family-events', body: e }, () => {
       db.familyEvents.push({ ...e, id: uid('FE') });
-      // One-way opaque busy-block projection (the ONLY thing that crosses into the official calendar)
-      if (e.blockWork) db.calendar.push({ id: uid('EV'), title: 'Busy', type: 'busy', start: e.start, end: e.end });
     }),
     toggleBlock: (id: string) => call({ method: 'POST', path: `/private/family-events/${id}/toggle-block` }, () => {
       const e = db.familyEvents.find((x) => x.id === id); if (!e) return;
       e.blockWork = !e.blockWork;
-      if (e.blockWork) db.calendar.push({ id: `EV-P-${id}`, title: 'Busy', type: 'busy', start: e.start, end: e.end });
-      else db.calendar = db.calendar.filter((c) => c.id !== `EV-P-${id}` && !(c.type === 'busy' && c.start === e.start && c.end === e.end));
     }),
     expenses: () => call<Expense[]>({ method: 'GET', path: '/private/expenses' }, () => db.expenses),
     addExpense: (e: Omit<Expense, 'id'>) => call({ method: 'POST', path: '/private/expenses', body: e }, () => { db.expenses.unshift({ ...e, id: uid('EX') }); }),

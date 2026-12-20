@@ -520,7 +520,7 @@ export interface FamilyEvent {
   title: string;
   start: string;
   end: string;
-  blockWork: boolean; // projects an opaque "busy" block into the official calendar only
+  blockWork: boolean; // stored only; nothing is written to the official calendar
   who: string;
 }
 

@@ -9,7 +9,7 @@ It covers **all 62 screens** in the screen map across the four environments. **E
 | **Executive OS** (blue) | Today, Decide, Ask (AI), Calendar, Briefing, Tasks, Meetings & minutes, Documents, Peace Mode, Absence & delegation, PA console, Request inbox, Queue, Visitors, Follow-ups, Drafts, Reception check-in, Kiosk |
 | **Governance OS** (green) | Zone dashboard, Ward operations, Officer task inbox, Weekly ward form, Department coordination, Statutory items, Legal & audit, Emergency mode, Dak intake, Inspection capture, Rulebook search, Map, Reports & runbooks, Decision log, Handover dossier, Participate Mumbai (overview, CSR pipeline, project detail, volunteers) |
 | **Platform** (grey) | Sign-in + MFA + device binding, Users & roles, Configuration, Audit & AI logs (hash chain), Operations health, Export & decommissioning, Notification centre, Account & devices, Access denied |
-| **Private Wealth & Life** (purple) | A *separate* app: unlock, Due soon, Holdings, Loans & insurance, Encrypted vault, Family calendar (busy-block projection), Compliance reminders, Expenses & tax pack |
+| **Private Wealth & Life** (purple) | A *separate* app: unlock, Due soon, Holdings, Loans & insurance, Encrypted vault, Family calendar, Compliance reminders, Expenses & tax pack |
 | **Public** | Request a meeting (with OTP), Visitor status |
 
 > **Synthetic data only.** Every name, ward and number is fictional (BR-048, Gate 0). Don't put real BMC, visitor or officer data in here.
