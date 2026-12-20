@@ -1,15 +1,15 @@
 /** @type {import('tailwindcss').Config} */
 const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
-// Tailwind's hues, softened to sit with the cream, navy and clay of the front page. Lightness is unchanged, so contrast is too.
+// Tailwind's hues, softened to sit with the cream, navy and clay of the front page. 700 and 800 are darker, to read on the paper.
 // Neighbouring hues share one family: every badge, tint and chart dot on every page comes from these seven.
-const blue = { 50: '#f2f5fb', 100: '#e2e9f4', 200: '#ccd9ee', 300: '#adc2e3', 400: '#85a4d4', 500: '#6088c5', 600: '#4470b5', 700: '#2c528c', 800: '#2b4e84', 900: '#28426a', 950: '#1b2a41' };
-const plum = { 50: '#fbf6f8', 100: '#f5eaef', 200: '#ecd8e3', 300: '#ddbbcd', 400: '#c893b0', 500: '#b27096', 600: '#9f5982', 700: '#763f5f', 800: '#723e5d', 900: '#5d334b', 950: '#401e32' };
-const green = { 50: '#f3fbf7', 100: '#e4f8ed', 200: '#ccf1db', 300: '#a5e6c2', 400: '#7bd4a6', 500: '#5cbc8c', 600: '#499b73', 700: '#33694d', 800: '#316048', 900: '#2a4f3c', 950: '#142b1f' };
-const teal = { 50: '#f2fcfd', 100: '#d3f7fb', 200: '#aaeff7', 300: '#7fe1ec', 400: '#60cbd7', 500: '#4eb0bb', 600: '#3f8e96', 700: '#2c6167', 800: '#2a5a60', 900: '#244b4f', 950: '#122d30' };
-const amber = { 50: '#fefbee', 100: '#fcf3d0', 200: '#f8e69f', 300: '#f5d573', 400: '#f1c25b', 500: '#e9a44c', 600: '#cd7f3c', 700: '#904f28', 800: '#884826', 900: '#703b21', 950: '#401e0d' };
-const orange = { 50: '#fff6f2', 100: '#ffeae1', 200: '#ffd4c2', 300: '#fbb89b', 400: '#ef9770', 500: '#e78053', 600: '#d56c3c', 700: '#964924', 800: '#8b4423', 900: '#70381f', 950: '#3c1b0c' };
-const red = { 50: '#fdf3f1', 100: '#fbe4e0', 200: '#f9cdc7', 300: '#f4aba2', 400: '#ed7c71', 500: '#e2564d', 600: '#d03f38', 700: '#962b27', 800: '#902b26', 900: '#782823', 950: '#41110e' };
+const blue = { 50: '#f2f5fb', 100: '#e2e9f4', 200: '#ccd9ee', 300: '#adc2e3', 400: '#85a4d4', 500: '#6088c5', 600: '#4470b5', 700: '#254576', 800: '#24426f', 900: '#28426a', 950: '#1b2a41' };
+const plum = { 50: '#fbf6f8', 100: '#f5eaef', 200: '#ecd8e3', 300: '#ddbbcd', 400: '#c893b0', 500: '#b27096', 600: '#9f5982', 700: '#633550', 800: '#60344e', 900: '#5d334b', 950: '#401e32' };
+const green = { 50: '#f3fbf7', 100: '#e4f8ed', 200: '#ccf1db', 300: '#a5e6c2', 400: '#7bd4a6', 500: '#5cbc8c', 600: '#499b73', 700: '#2b5841', 800: '#29513c', 900: '#2a4f3c', 950: '#142b1f' };
+const teal = { 50: '#f2fcfd', 100: '#d3f7fb', 200: '#aaeff7', 300: '#7fe1ec', 400: '#60cbd7', 500: '#4eb0bb', 600: '#3f8e96', 700: '#255157', 800: '#234c51', 900: '#244b4f', 950: '#122d30' };
+const amber = { 50: '#fefbee', 100: '#fcf3d0', 200: '#f8e69f', 300: '#f5d573', 400: '#f1c25b', 500: '#e9a44c', 600: '#cd7f3c', 700: '#794222', 800: '#723c20', 900: '#703b21', 950: '#401e0d' };
+const orange = { 50: '#fff6f2', 100: '#ffeae1', 200: '#ffd4c2', 300: '#fbb89b', 400: '#ef9770', 500: '#e78053', 600: '#d56c3c', 700: '#7e3d1e', 800: '#75391d', 900: '#70381f', 950: '#3c1b0c' };
+const red = { 50: '#fdf3f1', 100: '#fbe4e0', 200: '#f9cdc7', 300: '#f4aba2', 400: '#ed7c71', 500: '#e2564d', 600: '#d03f38', 700: '#7e2421', 800: '#792420', 900: '#782823', 950: '#41110e' };
 
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],

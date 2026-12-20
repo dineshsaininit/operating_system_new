@@ -5,29 +5,29 @@
 /* ───────── Design tokens (RGB triplets so Tailwind alpha works) ───────── */
 /* Warm paper and navy. Every text colour here keeps at least 4.5:1 on bg, surface and surface-2. */
 :root {
-  --bg: 231 225 213;
-  --surface: 246 242 233;
-  --surface-2: 238 232 220;
-  --line: 211 201 183;
+  --bg: 213 207 194;
+  --surface: 230 224 211;
+  --surface-2: 221 214 200;
+  --line: 192 182 163;
   --ink: 20 34 61;
-  --muted: 78 82 95;
+  --muted: 62 67 80;
   --primary: 27 58 107;   /* navy */
-  --primary-soft: 221 228 238;
+  --primary-soft: 203 211 222;
   --on-primary: 255 252 246;
   --exec: 27 58 107;
-  --gov: 38 104 76;       /* green */
+  --gov: 30 86 62;       /* green */
   --priv: 118 62 96;      /* plum — Private */
-  --ai: 160 74 34;        /* terracotta — AI & automation */
-  --danger: 185 28 28;    /* red — approval gate / prohibited */
-  --warn: 154 82 0;
-  --ok: 38 104 76;
-  --brass: 150 112 40;
+  --ai: 136 60 26;        /* terracotta — AI & automation */
+  --danger: 160 24 24;    /* red — approval gate / prohibited */
+  --warn: 126 64 0;
+  --ok: 30 86 62;
+  --brass: 128 94 32;
   --clay-shadow: 110 84 44;
-  --clay-hi: 255 253 246;
+  --clay-hi: 244 239 228;
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
-  --grid: #e5e7eb;
+  --grid: #cdc6b8;
   color-scheme: light;
 }
 .dark {
@@ -123,8 +123,8 @@ html:is(:lang(mr), :lang(hi)) :is(h1, h2, h3, .font-display) { line-height: 1.3;
   /* Paper button for fixed-colour surfaces (the front page doors): same in both themes. */
   .clay-btn-paper {
     color: #14223D;
-    background: linear-gradient(180deg, #FFFCF6 0%, #F1E9DA 100%);
-    box-shadow: inset 1.5px 2px 0 rgb(255 255 255 / .9), inset 0 -3px 0 rgb(110 84 44 / .12), 0 8px 16px -8px rgb(0 0 0 / .45);
+    background: linear-gradient(180deg, #EFE9DC 0%, #E0D7C5 100%);
+    box-shadow: inset 1.5px 2px 0 rgb(255 255 255 / .5), inset 0 -3px 0 rgb(110 84 44 / .12), 0 8px 16px -8px rgb(0 0 0 / .45);
   }
   .dark .clay-btn-cream { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .08), inset 0 -3px 0 rgb(0 0 0 / .25), 0 8px 16px -10px rgb(0 0 0 / .6); }
   /* Small clay tile behind a white icon: the same six faces on every page. */
@@ -265,10 +265,10 @@ button:not(:disabled):active { transform: scale(.97); }
 /* Words on the sky: stronger greys and reds than on paper, so they stay above 4.5:1 */
 .sky-light { --ink: 20 34 61; --muted: 38 49 76; --danger: 127 29 29; --warn: 104 52 0; }
 .sky-dark { --ink: 255 248 236; --muted: 228 221 208; --danger: 255 210 210; --warn: 250 212 140; --primary: 205 222 250; }
-.sky-light .badge { background: rgb(255 252 246 / .92); }
+.sky-light .badge { background: rgb(236 230 218 / .94); }
 .sky-dark .badge { background: rgb(18 29 52 / .85); }
 /* Paper card on the sky (kiosk): always the light tokens */
-.kiosk-paper { --ink: 20 34 61; --muted: 78 82 96; --line: 224 214 196; --surface-2: 248 243 233; --primary: 27 58 107; --danger: 185 28 28; --ok: 38 104 76; color: rgb(var(--ink)); background: linear-gradient(180deg, #FFFCF6, #F8F3E9); box-shadow: 0 18px 36px -18px rgb(10 16 36 / .6); }
+.kiosk-paper { --ink: 20 34 61; --muted: 62 67 80; --line: 192 182 163; --surface-2: 221 214 200; --primary: 27 58 107; --danger: 160 24 24; --ok: 30 86 62; color: rgb(var(--ink)); background: linear-gradient(180deg, #EBE5D8, #E2DBCB); box-shadow: 0 18px 36px -18px rgb(10 16 36 / .6); }
 /* Very large text on a phone: buttons in the band wrap instead of widening the page */
 @media (max-width: 767px) { .sky-words button, .sky-words a { max-width: 100%; height: auto; min-height: 2.25rem; white-space: normal; } .sky-words > *, .sky-words > * > * { min-width: 0; max-width: 100%; } }
 .sky-words { padding: 1rem 1.1rem .5rem; }

@@ -24,10 +24,10 @@ const PAL: Record<Period, Palette> = {
     lamp: '#F4DCA8', lampsOn: false, tree: ['#6FA585', '#2F6A50'], trunk: '#7A6146', shadow: '#4A3518', dark: false,
   },
   day: {
-    sky: ['#A9BFCD', '#C6D2D3', '#E3D9C6'], far: '#B4BCC0', mid: ['#E2D9CA', '#BDAF9B'], near: ['#E9DFCF', '#C7B498'],
-    win: '#A89D8C', lit: 0, water: ['#76A29B', '#4B817C', '#2E5F69', '#1E3D59'], foam: '#DFE7E1',
-    deck: ['#F1EBDF', '#CCC0AC'], pylon: ['#F1EADD', '#BFB19B'], cable: '#F3EEE4', prom: ['#E3D8C4', '#BFAB8C'], wall: '#AB987A',
-    lamp: '#DDD0B8', lampsOn: false, tree: ['#62997A', '#2A6148'], trunk: '#6F5941', shadow: '#4A3518', dark: false,
+    sky: ['#9BAFBC', '#B3BDBE', '#CBC2B1'], far: '#A5ACB0', mid: ['#CAC2B5', '#AEA18F'], near: ['#CFC7B8', '#B7A58C'],
+    win: '#9D9383', lit: 0, water: ['#6F9892', '#487D78', '#2E5F69', '#1E3D59'], foam: '#C6CDC8',
+    deck: ['#D5D0C5', '#BAAF9D'], pylon: ['#D5CFC3', '#B0A38F'], cable: '#D6D2C9', prom: ['#CBC1AF', '#B19E81'], wall: '#A08E72',
+    lamp: '#C7BBA6', lampsOn: false, tree: ['#5D9274', '#2A6148'], trunk: '#6D5740', shadow: '#4A3518', dark: false,
   },
   evening: {
     sky: ['#24365C', '#465378', '#E2AE88'], far: '#6E6A84', mid: ['#8F86A0', '#544F6E'], near: ['#A89BA2', '#675C74'],
@@ -149,7 +149,7 @@ export function CityScene({ period, rain, band, className, style }: { period: Pe
         ))}
         <radialGradient id={u('glow')}><stop offset="0" stopColor={p.lamp} stopOpacity=".75" /><stop offset="1" stopColor={p.lamp} stopOpacity="0" /></radialGradient>
         <radialGradient id={u('sunglow')}><stop offset="0" stopColor="#FFE3A8" stopOpacity=".7" /><stop offset=".35" stopColor="#FFE6B8" stopOpacity=".3" /><stop offset="1" stopColor="#FFF1D2" stopOpacity="0" /></radialGradient>
-        <radialGradient id={u('sun')} cx=".36" cy=".3" r=".8"><stop offset="0" stopColor="#FBE9B8" /><stop offset=".55" stopColor="#F2C76B" /><stop offset="1" stopColor="#DDA045" /></radialGradient>
+        <radialGradient id={u('sun')} cx=".36" cy=".3" r=".8"><stop offset="0" stopColor="#F3DFAE" /><stop offset=".55" stopColor="#E6BC68" /><stop offset="1" stopColor="#CF9747" /></radialGradient>
         <radialGradient id={u('moonglow')}><stop offset="0" stopColor="#FFF3DC" stopOpacity=".5" /><stop offset=".4" stopColor="#F3E6D2" stopOpacity=".16" /><stop offset="1" stopColor="#F3E6D2" stopOpacity="0" /></radialGradient>
         <radialGradient id={u('moon')} cx=".36" cy=".3" r=".85"><stop offset="0" stopColor="#FFFBF0" /><stop offset=".6" stopColor="#EFE6D6" /><stop offset="1" stopColor="#C4BCB6" /></radialGradient>
         <filter id={u('soft')} x="-10%" y="-20%" width="130%" height="160%">
