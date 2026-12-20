@@ -58,7 +58,7 @@ Open **http://localhost:5173**, pick a role, and sign in. The passkey is simulat
 |---|---|
 | `npm run setup` | Install both apps and create `backend/.env` and `frontend/.env.local` |
 | `npm run dev` | Backend on `:8000` and frontend on `:5173`, with labelled output |
-| `npm test` | Run the 27 backend integration tests |
+| `npm test` | Run the 31 backend integration tests |
 | `npm run typecheck` | Type-check both apps |
 | `npm run build` then `npm start` | Single-port production mode: the backend serves the built UI on `:8000` |
 | `npm run seed` | Reset the backend's synthetic dataset |
@@ -100,7 +100,6 @@ flowchart LR
   API -- "/api/private" --> PRIV
   GW --> LLM
   AUTH --> GW
-  PRIV -. "opaque 'Busy' block only" .-> OFF
 ```
 
 - **One data seam.** Every screen reads and writes through `frontend/src/services/api.ts`. With `VITE_API_BASE_URL=/api` it talks to the backend; with it empty, the same UI runs entirely in the browser on synthetic data.

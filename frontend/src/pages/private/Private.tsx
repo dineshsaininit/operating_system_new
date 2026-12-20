@@ -7,7 +7,7 @@ import { api } from '@/services/api';
 import { PRIVATE_NAV } from '@/config/navigation';
 import { useApp } from '@/store/AppContext';
 import { useToast } from '@/store/ToastContext';
-import { Badge, Button, Card, CardHeader, Field, InfoNote, Input, KeyValue, Modal, PageHeader, Select, SkeletonList, StatCard, TableWrap, Tabs, Toggle } from '@/components/ui';
+import { Badge, Button, Card, CardHeader, Field, InfoNote, Input, KeyValue, Modal, PageHeader, Select, SkeletonList, StatCard, TableWrap, Tabs } from '@/components/ui';
 import { AXIS, ChartCard, ChartTooltip, GRID, SERIES } from '@/components/charts';
 import { SyntheticStrip } from '@/components/layout/AppShell';
 import { BackendStatusPill } from '@/components/BackendStatus';
@@ -218,11 +218,11 @@ export function FamilyCalendar() {
   const { data, loading } = useApi(() => api.private.family());
   const { run } = useToast();
   const [adding, setAdding] = useState(false);
-  const [f, setF] = useState({ title: '', date: new Date().toISOString().slice(0, 10), start: '18:00', end: '19:00', who: 'Family', blockWork: true });
+  const [f, setF] = useState({ title: '', date: new Date().toISOString().slice(0, 10), start: '18:00', end: '19:00', who: 'Family' });
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Family calendar & contacts" subtitle="Personal schedule. ‘Block work time’ projects an opaque Busy block into the official calendar — nothing else crosses." screen="SCR-51" release="PT" env="private" actions={<Button icon={Plus} onClick={() => setAdding(true)}>Add event</Button>} />
-      <div className="mb-4"><InfoNote tone="purple" icon={Lock}>One-way projection: the official calendar sees only “Busy”, never the title, people or place.</InfoNote></div>
+      <PageHeader title="Family calendar & contacts" subtitle="Personal schedule. Stays in the private app." screen="SCR-51" release="PT" env="private" actions={<Button icon={Plus} onClick={() => setAdding(true)}>Add event</Button>} />
+      <div className="mb-4"><InfoNote tone="purple" icon={Lock}>Nothing here reaches the official calendar. To keep work time free, add a focus block there yourself.</InfoNote></div>
       <Card>
         {loading ? <SkeletonList /> : (
           <div className="divide-y divide-line">
@@ -230,20 +230,18 @@ export function FamilyCalendar() {
               <div key={e.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
                 <CalendarHeart className="h-5 w-5 text-priv" />
                 <div className="min-w-0 flex-1"><p className="font-medium">{e.title}</p><p className="text-xs text-muted">{fmtDate(e.start)} · {fmtTime(e.start)}–{fmtTime(e.end)} · {e.who}</p></div>
-                <Toggle checked={e.blockWork} onChange={() => run(api.private.toggleBlock(e.id), e.blockWork ? 'Busy block removed' : 'Busy block projected', 'Official calendar shows only “Busy”')} label={<span className="text-xs">Block work time</span>} />
               </div>
             ))}
           </div>
         )}
       </Card>
       <Card className="mt-5"><CardHeader title="Personal contacts" icon={Users} iconClass="bg-purple-500/10 text-priv" /><p className="p-5 text-sm text-muted">Private address book (optional feature — phone contacts are an alternative).</p></Card>
-      <Modal open={adding} onClose={() => setAdding(false)} title="Add family event" footer={<><Button variant="secondary" onClick={() => setAdding(false)}>Cancel</Button><Button disabled={!f.title} onClick={async () => { await run(api.private.addFamilyEvent({ title: f.title, who: f.who, blockWork: f.blockWork, start: new Date(`${f.date}T${f.start}`).toISOString(), end: new Date(`${f.date}T${f.end}`).toISOString() }), 'Event added'); setAdding(false); }}>Add</Button></>}>
+      <Modal open={adding} onClose={() => setAdding(false)} title="Add family event" footer={<><Button variant="secondary" onClick={() => setAdding(false)}>Cancel</Button><Button disabled={!f.title} onClick={async () => { await run(api.private.addFamilyEvent({ title: f.title, who: f.who, blockWork: false, start: new Date(`${f.date}T${f.start}`).toISOString(), end: new Date(`${f.date}T${f.end}`).toISOString() }), 'Event added'); setAdding(false); }}>Add</Button></>}>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Title" className="sm:col-span-3"><Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <Field label="Date"><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
           <Field label="Start"><Input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></Field>
           <Field label="End"><Input type="time" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} /></Field>
-          <div className="sm:col-span-3"><Toggle checked={f.blockWork} onChange={(v) => setF({ ...f, blockWork: v })} label="Block work time" description="Projects an opaque Busy block" /></div>
         </div>
       </Modal>
     </div>

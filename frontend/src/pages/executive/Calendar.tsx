@@ -189,7 +189,7 @@ export default function CalendarPage({ mode = 'exec' }: { mode?: 'exec' | 'pa' }
             {selected.attendees && (
               <div><p className="label flex items-center gap-1"><Users className="h-3 w-3" /> Attendees (posts)</p><div className="flex flex-wrap gap-1.5">{selected.attendees.map((a) => <Badge key={a}>{a}</Badge>)}</div></div>
             )}
-            {selected.type === 'busy' && <div className="rounded-xl bg-purple-500/[0.06] p-4 text-sm ring-1 ring-purple-500/20"><Lock className="mb-2 h-5 w-5 text-priv" />Opaque busy block projected one-way from the Private app. No details cross into the official system.</div>}
+            {selected.type === 'busy' && <div className="rounded-xl bg-purple-500/[0.06] p-4 text-sm ring-1 ring-purple-500/20"><Lock className="mb-2 h-5 w-5 text-priv" />Busy block. The official system holds no details.</div>}
             {selected.type === 'focus' && <div className="rounded-xl bg-indigo-500/[0.06] p-4 text-sm ring-1 ring-indigo-500/20">Protected focus time. Only Interrupt-tier notifications reach the executive; the PA can override with a recorded reason.</div>}
           </div>
         )}

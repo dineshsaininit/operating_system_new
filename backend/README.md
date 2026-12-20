@@ -29,7 +29,7 @@ Set `VITE_API_BASE_URL=/api` in `frontend/.env.local` to use the backend (Vite p
 |---|---|
 | `npm run dev` | Start with auto-reload |
 | `npm start` | Start without watching |
-| `npm test` | 27 integration tests over HTTP covering every rule in contract §2 |
+| `npm test` | 31 integration tests over HTTP covering every rule in contract §2 |
 | `npm run typecheck` | `tsc --noEmit` (shares `../frontend/src/types` with the frontend) |
 | `npm run seed` | Wipe and reload the synthetic dataset (dates are relative to "now") |
 
@@ -40,7 +40,8 @@ Set `VITE_API_BASE_URL=/api` in `frontend/.env.local` to use the backend (Vite p
 | `PORT` | `8000` | |
 | `DATA_DIR` | `backend/data` | Where `official.json` and `private.json` live (gitignored) |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origins allowed to call with credentials |
-| `DEMO_MODE` | `true` | Enables `POST /api/demo/reset` (the UI's *Reset demo data*). **Set `false` outside a local demo.** |
+| `DEMO_MODE` | `false` | `true` enables the role-only sign-in (no password) and `POST /api/demo/reset`. **Local synthetic demo only.** `.env.example` turns it on. |
+| `AI_EXTERNAL_PROVIDERS` | `false` | `true` lets the AI gateway call Groq, Gemini and Mistral. Synthetic data only. |
 | `SESSION_TTL_HOURS` | `12` | |
 | `COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
 | `GROQ_API_KEY`, `GOOGLE_API_KEY`, `MISTRAL_API_KEY` | — | AI gateway keys: **server-side only** |
@@ -78,7 +79,7 @@ To move to a real database, replace `store.ts`. Routes only call `db()` / `save(
 8. **Audit ledger:** every write, approval, send, AI call, OFF/RES read and denial is recorded. `POST /audit/verify` recomputes every hash, so editing an old event is detected.
 9. **RES documents:** readable only by ROLE-01. Other roles see a masked list entry and get `403`, and the denial is audited.
 10. **CSR → Execution:** returns `422` without an approval reference.
-11. **Private environment:** `private.json` holds its own data and its own session table. Official tokens get `401` on `/private/*`, and private tokens get `401` on official routes. The only data crossing over is an opaque `{id, title:'Busy', type:'busy', start, end}` calendar block.
+11. **Private environment:** `private.json` holds its own data and its own session table. Official tokens get `401` on `/private/*`, and private tokens get `401` on official routes. No data crosses over: private events are never written to the official calendar.
 12. **Synthetic data only.**
 
 Additional behaviour:

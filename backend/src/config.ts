@@ -16,13 +16,18 @@ export const config = {
   dataDir: path.resolve(ROOT, env.DATA_DIR || 'data'),
   /** Comma-separated list of browser origins allowed to call the API with credentials. */
   corsOrigins: (env.CORS_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173').split(',').map((s) => s.trim()).filter(Boolean),
-  /** Demo mode: enables POST /demo/reset. Must be false for anything beyond a local synthetic demo. */
-  demoMode: bool(env.DEMO_MODE, true),
+  /**
+   * Demo mode: enables the role-only sign-in and POST /demo/reset. Off unless DEMO_MODE is set
+   * (BOSS v2: remove simulated sign-in and demo storage before any data source). Local synthetic use only.
+   */
+  demoMode: bool(env.DEMO_MODE, false),
   sessionTtlHours: Number(env.SESSION_TTL_HOURS || 12),
   cookieSecure: bool(env.COOKIE_SECURE, false),
   /** Express 'trust proxy'. Behind a host's load balancer (e.g. Render) set TRUST_PROXY=1 so req.ip is the real client. */
   trustProxy: env.TRUST_PROXY ? (/^\d+$/.test(env.TRUST_PROXY) ? Number(env.TRUST_PROXY) : env.TRUST_PROXY) : 'loopback',
   ai: {
+    /** External model providers are off unless explicitly allowed (BOSS v2 A02, AI section exceptions). */
+    externalProviders: bool(env.AI_EXTERNAL_PROVIDERS, false),
     groqKey: env.GROQ_API_KEY || '',
     geminiKey: env.GOOGLE_API_KEY || '',
     mistralKey: env.MISTRAL_API_KEY || '',

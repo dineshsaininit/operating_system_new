@@ -9,7 +9,7 @@ services:
     buildCommand: npm ci --prefix frontend --include=dev && npm ci --prefix backend --include=dev && npm --prefix frontend run build
     startCommand: npm --prefix backend start
     healthCheckPath: /api/health
-    autoDeploy: true
+    autoDeploy: false   # BOSS v2: no automatic deployment until release review
     envVars:
       - key: NODE_VERSION
         value: 22.11.0

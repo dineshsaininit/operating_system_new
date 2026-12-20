@@ -14,6 +14,8 @@ const q = () => db();
 
 // ───────────── Auth & account (SCR-01, SCR-59) ─────────────
 front.post('/auth/sign-in', (req, res) => {
+  // Role-only sign-in is a simulation. It is available only in local demo mode until a real identity provider lands.
+  if (!config.demoMode) fail(501, 'Simulated sign-in is disabled. Configure an identity provider, or set DEMO_MODE=true for a local synthetic demo.');
   requireFields(req.body, 'role');
   const role = req.body.role as RoleId;
   const deviceName = String(req.body.deviceName || 'Unnamed device').slice(0, 80);

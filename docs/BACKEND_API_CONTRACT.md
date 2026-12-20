@@ -37,7 +37,7 @@ The frontend hides buttons by role, but that is UX only. Enforce all of these se
 8. **Audit ledger:** append-only and hash-chained. Write an event for every write, approval, send, AI call and every read of OFF/RES data. Include denials.
 9. **Restricted documents (`RES`)**: only ROLE-01 can read. Log denied reads.
 10. **CSR stage → Execution** requires an approval reference.
-11. **Private environment** (`/private/*`) is a *separate service with separate identity and keys*. It never reads official stores. The only outbound data is an opaque `Busy` calendar block.
+11. **Private environment** (`/private/*`) is a *separate service with separate identity and keys*. It never reads official stores. No data leaves it, including to the official calendar.
 12. **Synthetic data only** until Gate 0 (written institutional authorization).
 
 ## 3. Endpoints
@@ -190,8 +190,8 @@ The frontend hides buttons by role, but that is UX only. Enforce all of these se
 | GET / POST | `/private/holdings` | `Holding[]` / new holding |
 | GET | `/private/liabilities` | → `{ loans: Liability[], policies: Policy[] }` |
 | GET | `/private/vault` | → `VaultFolder[]` (**server stores ciphertext only**; client-side encryption) |
-| POST | `/private/vault/:id/files` | `{ name, sizeKb }` *(real: encrypted blob upload)* |
-| GET / POST | `/private/family-events` | `FamilyEvent[]` / new event. If `blockWork`, project an opaque `Busy` block into the official calendar. |
+| POST | `/private/vault/:id/files` | Returns `410`: vault uploads are removed |
+| GET / POST | `/private/family-events` | `FamilyEvent[]` / new event. `blockWork` is stored only; nothing is written to the official calendar. |
 | POST | `/private/family-events/:id/toggle-block` | |
 | GET / POST | `/private/expenses` | `Expense[]` / new expense |
 | GET | `/private/compliance` | → `ComplianceReminder[]` |
