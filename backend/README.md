@@ -29,21 +29,26 @@ Set `VITE_API_BASE_URL=/api` in `frontend/.env.local` to use the backend (Vite p
 |---|---|
 | `npm run dev` | Start with auto-reload |
 | `npm start` | Start without watching |
-| `npm test` | 31 integration tests over HTTP covering every rule in contract §2 |
+| `npm test` | Integration tests over HTTP covering every rule in contract §2, sign-in, lockout and the demo start |
 | `npm run typecheck` | `tsc --noEmit` (shares `../frontend/src/types` with the frontend) |
-| `npm run seed` | Wipe and reload the synthetic dataset (dates are relative to "now") |
+| `npm run seed` | Wipe and reload the synthetic dataset (dates are relative to "now"). Passwords are kept. |
+| `npm run set-password -- <username>` | Store a password (scrypt, per-user salt) in `data/credentials.json`. Hidden prompt, or first line of stdin; never argv; at least 12 characters. Ends that user's sessions, even while the server runs. |
 
 ## Configuration (`backend/.env`, all optional)
 
 | Variable | Default | |
 |---|---|---|
 | `PORT` | `8000` | |
-| `DATA_DIR` | `backend/data` | Where `official.json` and `private.json` live (gitignored) |
+| `DATA_DIR` | `backend/data` | Where `official.json`, `private.json`, `credentials.json` and `demo-password.txt` live (gitignored; the last two mode 0600) |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origins allowed to call with credentials |
-| `DEMO_MODE` | `false` | `true` enables the role-only sign-in (no password) and `POST /api/demo/reset`. **Local synthetic demo only.** `.env.example` turns it on. |
+| `DEMO_MODE` | `false` | `true`: the seeded synthetic accounts sign in with the demo password, `GET /api/health` lists them, and `POST /api/demo/reset` exists. **Synthetic demo only.** `.env.example` turns it on. |
+| `DEMO_PASSWORD` | — | Demo mode only: the shared password of the demo accounts. Unset: generated once into `data/demo-password.txt` and printed at start. Read at start, so a change needs a restart. |
 | `AI_EXTERNAL_PROVIDERS` | `false` | `true` lets the AI gateway call Groq, Gemini and Mistral. Synthetic data only. |
 | `SESSION_TTL_HOURS` | `12` | |
-| `COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
+| `COOKIE_SECURE` | `auto` | `true`/`false` force the cookie's `Secure` flag. `auto`: in demo mode Secure only for https requests (so plain-http phones on the office Wi-Fi work; behind a proxy set `TRUST_PROXY`), outside demo mode always Secure. |
+| `SIGNIN_MAX_FAILURES` | `5` | Failed sign-ins per username within the window before a lockout |
+| `SIGNIN_MAX_FAILURES_PER_CLIENT` | `20` | Failed sign-ins per client address within the window before a lockout |
+| `SIGNIN_WINDOW_SECONDS`, `SIGNIN_LOCK_SECONDS` | `900`, `900` | Counting window and lockout length (`429` + `Retry-After`) |
 | `GROQ_API_KEY`, `GOOGLE_API_KEY`, `MISTRAL_API_KEY` | — | AI gateway keys: **server-side only** |
 | `GROQ_MODEL`, `GEMINI_MODEL`, `MISTRAL_MODEL` | as in the frontend | |
 
@@ -56,7 +61,9 @@ backend/src/
   store.ts        two separate JSON stores (official / private), atomic writes
   seed.ts         synthetic dataset, generated from src/data/mockDb.ts
   audit.ts        SHA-256 hash-chained, append-only ledger + verification
-  auth.ts         sessions (Bearer or HttpOnly cookie), RBAC guard `allow(...roles)`
+  auth.ts         password sign-in + lockouts, sessions (Bearer or HttpOnly cookie), RBAC guard `allow(...roles)`
+  credentials.ts  scrypt password store (credentials.json, 0600) and the demo password
+  set-password.ts `npm run set-password -- <username>`
   domain.ts       task state machine, approvals (ENT-37), notifications, Decide helpers
   routes/front.ts   auth, dashboards, calendar, appointment requests, public, queue, visitors
   routes/work.ts    tasks, Decide, drafts, meetings, notifications, Peace Mode, absence
@@ -103,7 +110,8 @@ With `VITE_API_BASE_URL` empty, the frontend behaves exactly as before.
 
 ## Known limits / next steps
 
-- Sign-in is the demo role picker. Real credential → MFA/passkey → device binding is still to do.
+- Sign-in is username + password (scrypt, lockouts, audited; see the root README). MFA/passkey and device binding are still to do.
+- Failed-attempt counters are kept in memory, so a restart clears lockouts.
 - Public OTP isn't verified server-side, because the UI doesn't send an OTP yet.
 - Uploads (documents, evidence, vault) store metadata only. No multipart, malware scan or ciphertext blobs yet.
 - Break-glass requests are recorded and notified, but there is no approve endpoint in the contract yet.

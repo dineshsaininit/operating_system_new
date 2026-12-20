@@ -12,7 +12,8 @@ import type { Server } from 'node:http';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'aasiom-test-'));
 process.env.DATA_DIR = dir;
-process.env.DEMO_MODE = 'true'; // the suite signs in with the simulated role-only sign-in
+process.env.DEMO_MODE = 'true'; // the seeded synthetic accounts sign in with the shared demo password
+process.env.DEMO_PASSWORD = 'suite-demo-password';
 process.env.GROQ_API_KEY = ''; process.env.GOOGLE_API_KEY = ''; process.env.MISTRAL_API_KEY = '';
 
 const { initStores, db } = await import('../src/store.js');
@@ -39,6 +40,12 @@ const as = (role: string) => ({
   del: (p: string) => call('DELETE', p, undefined, tokens[role]),
 });
 const EXEC = 'ROLE-01', PA = 'ROLE-02', ADMIN3 = 'ROLE-03', RECEPTION = 'ROLE-04', WARD = 'ROLE-05', DEPT = 'ROLE-06', PM = 'ROLE-07', SYSADMIN = 'ROLE-08', AUDITOR = 'ROLE-10', PRIVATE = 'ROLE-11';
+/** One seeded account per role (usernames from frontend/src/config/accounts.ts). */
+const USERNAME: Record<string, string> = {
+  [EXEC]: 'dmc', [PA]: 'pa', [ADMIN3]: 'office-admin', [RECEPTION]: 'reception', [WARD]: 'ae-ward3', [DEPT]: 'ee-roads',
+  [PM]: 'pm-coord', [SYSADMIN]: 'sysadmin', [AUDITOR]: 'auditor', [PRIVATE]: 'private',
+};
+const signIn = (username: string, password = 'suite-demo-password') => call('POST', '/auth/sign-in', { username, password });
 
 before(async () => {
   initStores(dir);
@@ -46,8 +53,9 @@ before(async () => {
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
   for (const role of [EXEC, PA, ADMIN3, RECEPTION, WARD, DEPT, PM, SYSADMIN, AUDITOR, PRIVATE]) {
-    const r = await call('POST', '/auth/sign-in', { role, deviceName: 'Test device' });
+    const r = await signIn(USERNAME[role]);
     assert.equal(r.status, 200, `sign-in ${role}`);
+    assert.equal(r.body.user.role, role);
     tokens[role] = r.body.token;
   }
 });
@@ -55,14 +63,15 @@ after(() => { server.close(); rmSync(dir, { recursive: true, force: true }); });
 
 describe('auth & RBAC', () => {
   it('sign-in returns a Session and sets an HttpOnly cookie', async () => {
-    const r = await call('POST', '/auth/sign-in', { role: PA, deviceName: 'x' });
+    const r = await signIn('pa');
     assert.equal(r.body.user.role, PA);
     assert.match(r.body.token, /^[0-9a-f]{64}$/);
     assert.match(r.headers.get('set-cookie') ?? '', /aasiom_sid=.*HttpOnly/i);
   });
-  it('401 without a session, 401 for an unknown role', async () => {
+  it('401 without a session; the old role-only body no longer signs anyone in', async () => {
     assert.equal((await call('GET', '/tasks')).status, 401);
-    assert.equal((await call('POST', '/auth/sign-in', { role: 'ROLE-13' })).status, 401);
+    assert.equal((await call('POST', '/auth/sign-in', { role: 'ROLE-01' })).status, 422);
+    assert.equal((await call('POST', '/auth/sign-in', { role: 'ROLE-13' })).status, 422);
   });
   it('403 for a role outside the endpoint, with referenceId, and the denial is audited', async () => {
     const r = await as(RECEPTION).get('/tasks');
@@ -230,9 +239,10 @@ describe('private environment isolation', () => {
     await as(PRIVATE).post(`/private/family-events/${fe.body.id}/toggle-block`);
     assert.equal(JSON.stringify((await as(EXEC).get('/calendar')).body), before);
   });
-  it('vault uploads are disabled (410)', async () => {
+  it('the vault folder list stays (used by SCR-50); the upload route is retired (404)', async () => {
     const folders = (await as(PRIVATE).get('/private/vault')).body as { id: string }[];
-    assert.equal((await as(PRIVATE).post(`/private/vault/${folders[0].id}/files`, { name: 'deed.pdf', sizeKb: 10 })).status, 410);
+    assert.ok(folders.length > 0);
+    assert.equal((await as(PRIVATE).post(`/private/vault/${folders[0].id}/files`, { name: 'deed.pdf', sizeKb: 10 })).status, 404);
   });
 });
 
@@ -242,10 +252,22 @@ describe('platform', () => {
     assert.equal((await as(ADMIN3).put('/admin/config', { ...cfg, aiEnabled: !cfg.aiEnabled })).status, 403);
     assert.equal((await as(ADMIN3).put('/admin/config', { ...cfg, officeHours: { ...cfg.officeHours, from: '10:00' } })).status, 204);
   });
-  it('only ROLE-08 grants roles, and writes an approval record', async () => {
-    assert.equal((await as(ADMIN3).post('/admin/access-requests/RQ-21/approve')).status, 403);
-    assert.equal((await as(SYSADMIN).post('/admin/access-requests/RQ-21/approve')).status, 204);
-    assert.ok(db().approvals.some((a) => a.refId === 'RQ-21'));
+  it('only ROLE-08 approves or rejects access requests, and each writes an approval record', async () => {
+    const pending = db().accessRequests.filter((a) => a.status === 'pending').map((a) => a.id);
+    assert.ok(pending.length >= 2, 'seed has at least two pending access requests');
+    const [toApprove, toReject] = pending;
+    for (const role of [EXEC, PA, ADMIN3, RECEPTION, WARD, DEPT, PM, AUDITOR]) {
+      assert.equal((await as(role).post(`/admin/access-requests/${toApprove}/approve`)).status, 403, `${role} approve`);
+      assert.equal((await as(role).post(`/admin/access-requests/${toReject}/reject`)).status, 403, `${role} reject`);
+    }
+    assert.equal((await as(PRIVATE).post(`/admin/access-requests/${toApprove}/approve`)).status, 401); // private token is not an official session
+    assert.equal(db().accessRequests.find((a) => a.id === toApprove)!.status, 'pending');
+    assert.equal(db().accessRequests.find((a) => a.id === toReject)!.status, 'pending');
+    assert.equal((await as(SYSADMIN).post(`/admin/access-requests/${toApprove}/approve`)).status, 204);
+    assert.equal((await as(SYSADMIN).post(`/admin/access-requests/${toReject}/reject`)).status, 204);
+    assert.equal(db().accessRequests.find((a) => a.id === toReject)!.status, 'rejected');
+    assert.ok(db().approvals.some((a) => a.refId === toApprove && a.decision === 'approved'));
+    assert.ok(db().approvals.some((a) => a.refId === toReject && a.decision === 'rejected'));
   });
   it('hash chain verifies, and detects tampering', async () => {
     const ok = await as(AUDITOR).post('/audit/verify');

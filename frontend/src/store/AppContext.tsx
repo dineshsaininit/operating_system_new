@@ -1,15 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Lang, RoleId, Session } from '@/types';
+import type { Lang, Session } from '@/types';
 import { api } from '@/services/api';
+import { setAuthToken } from '@/services/http';
 import { translate, type StringKey } from '@/i18n/strings';
 
 type Theme = 'light' | 'dark' | 'system';
 
 interface AppState {
   session: Session | null;
-  signIn: (role: RoleId, device: string) => Promise<Session>;
+  /** Username + password. The server decides the role from the account; the client never chooses it. */
+  signIn: (username: string, password: string) => Promise<Session>;
   signOut: () => Promise<void>;
-  switchRole: (role: RoleId) => Promise<void>;
   lang: Lang;
   setLang: (l: Lang) => void;
   t: (k: StringKey) => string;
@@ -68,23 +69,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try { s ? sessionStorage.setItem('aasiom.session', JSON.stringify(s)) : sessionStorage.removeItem('aasiom.session'); } catch { /* ignore */ }
   };
 
-  const signIn = useCallback(async (role: RoleId, device: string) => {
-    const s = await api.auth.signIn(role, device);
+  const signIn = useCallback(async (username: string, password: string) => {
+    const s = await api.auth.signIn(username, password);
     persistSession(s);
     return s;
   }, []);
 
-  const signOut = useCallback(async () => { await api.auth.signOut(); persistSession(null); }, []);
-  const switchRole = useCallback(async (role: RoleId) => { await signIn(role, session?.deviceName ?? 'Demo device'); }, [signIn, session]);
+  // Always ends the local session, even if the server cannot be reached to end its side.
+  const signOut = useCallback(async () => {
+    try { await api.auth.signOut(); } catch { /* offline or already expired */ }
+    setAuthToken(null);
+    persistSession(null);
+  }, []);
 
   const value = useMemo<AppState>(() => ({
-    session, signIn, signOut, switchRole,
+    session, signIn, signOut,
     lang, setLang: (l) => { setLangState(l); write('aasiom.lang', l); },
     t: (k) => translate(k, lang),
     theme, setTheme: (t) => { const r = document.documentElement; r.classList.add('theme-anim'); setThemeState(t); write('aasiom.theme', t); window.setTimeout(() => r.classList.remove('theme-anim'), 450); },
     textScale, setTextScale: (n) => { setTextScaleState(n); write('aasiom.textScale', n); },
     online, paletteOpen, setPaletteOpen, shortcutsOpen, setShortcutsOpen,
-  }), [session, signIn, signOut, switchRole, lang, theme, textScale, online, paletteOpen, shortcutsOpen]);
+  }), [session, signIn, signOut, lang, theme, textScale, online, paletteOpen, shortcutsOpen]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

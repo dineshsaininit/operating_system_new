@@ -1,83 +1,105 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Fingerprint, KeyRound, MonitorSmartphone, ShieldCheck, ArrowRight, ArrowLeft, Lock, CalendarCheck2, ListChecks, BellOff, Building2, Globe, Ticket, Sparkles, CheckCircle2, Loader2 } from 'lucide-react';
+import { ShieldCheck, Lock, CalendarCheck2, ListChecks, BellOff, Globe, Ticket, Eye, EyeOff, LogIn, MonitorSmartphone, Info } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { ROLE_META } from '@/config/navigation';
-import { Button, Field, Input } from '@/components/ui';
+import { ACCOUNT_USERNAMES } from '@/config/accounts';
+import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { BackendStatusPill } from '@/components/BackendStatus';
-import type { RoleId } from '@/types';
+import { ApiError, USE_MOCK, http } from '@/services/http';
+import { db } from '@/data/mockDb';
+import { LANG_LABEL, translate } from '@/i18n/strings';
+import { tSignIn, type SignInKey } from '@/i18n/signInStrings';
+import type { Lang, RoleId } from '@/types';
 
-const DEMO_ROLES: RoleId[] = ['ROLE-01', 'ROLE-02', 'ROLE-04', 'ROLE-05', 'ROLE-07', 'ROLE-08', 'ROLE-10', 'ROLE-11', 'ROLE-03', 'ROLE-06', 'ROLE-09'];
+interface DemoAccount { username: string; post: string; role: RoleId }
+interface Health { demoMode?: boolean; demoAccounts?: DemoAccount[] }
 
-type Step = 'role' | 'mfa' | 'device';
+/** Screen preview without a server: the seeded accounts from the in-browser synthetic data. */
+const previewAccounts = (): DemoAccount[] =>
+  db.users.filter((u) => u.status === 'active' && ACCOUNT_USERNAMES[u.id]).map((u) => ({ username: ACCOUNT_USERNAMES[u.id], post: u.post, role: u.role }));
 
 export default function SignIn() {
-  const { signIn, session } = useApp();
+  const { signIn, session, lang, setLang } = useApp();
   const nav = useNavigate();
-  const [step, setStep] = useState<Step>('role');
-  const [role, setRole] = useState<RoleId>('ROLE-01');
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [verifying, setVerifying] = useState(false);
+  const t = (k: SignInKey, vars?: Record<string, string | number>) => tSignIn(k, lang, vars);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [device, setDevice] = useState('Office desktop');
-  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [demo, setDemo] = useState<{ known: boolean; on: boolean; accounts: DemoAccount[] }>(
+    USE_MOCK ? { known: true, on: true, accounts: previewAccounts() } : { known: false, on: false, accounts: [] },
+  );
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const usernameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { if (session) nav(ROLE_META[session.user.role].home, { replace: true }); }, [session, nav]);
 
-  const usesPasskey = ['ROLE-01', 'ROLE-02', 'ROLE-08', 'ROLE-09', 'ROLE-10', 'ROLE-11'].includes(role);
-  const usesPin = role === 'ROLE-04';
+  useEffect(() => {
+    if (USE_MOCK) return;
+    let live = true;
+    http<Health>('GET', '/health')
+      .then((h) => { if (live) setDemo({ known: true, on: !!h.demoMode, accounts: h.demoMode ? h.demoAccounts ?? [] : [] }); })
+      .catch(() => { /* the status pill already says the server is offline */ });
+    return () => { live = false; };
+  }, []);
 
-  const verify = async () => {
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
     setError('');
-    if (!usesPasskey && otp.join('').length < (usesPin ? 4 : 6)) { setError(usesPin ? 'Enter the 4-digit desk PIN' : 'Enter the 6-digit code from your authenticator app'); return; }
-    setVerifying(true);
-    await new Promise((r) => setTimeout(r, 900));
-    setVerifying(false);
-    setStep('device');
+    if (!username.trim() || !password) { setError(t('errRequired')); (username.trim() ? passwordRef : usernameRef).current?.focus(); return; }
+    setBusy(true);
+    try {
+      const s = await signIn(username, password);
+      nav(ROLE_META[s.user.role].home, { replace: true });
+    } catch (err) {
+      setPassword('');
+      if (err instanceof ApiError) {
+        if (err.status === 429) {
+          const seconds = Number((err.details as Record<string, string> | undefined)?.retryAfterSeconds) || 900;
+          setError(t('errLocked', { n: Math.max(1, Math.ceil(seconds / 60)) }));
+        } else if (err.status === 401) setError(t('errWrong'));
+        else if (err.status === 422) setError(t('errRequired'));
+        else setError(t('errGeneric'));
+      } else setError(USE_MOCK ? t('errGeneric') : t('errOffline'));
+      setBusy(false);
+      passwordRef.current?.focus();
+    }
   };
 
-  const finish = async () => {
-    setVerifying(true);
-    try {
-      const s = await signIn(role, device || 'Unnamed device');
-      nav(ROLE_META[s.user.role].home, { replace: true });
-    } catch (e) { setError((e as Error).message); setVerifying(false); }
-  };
+  const pick = (a: DemoAccount) => { setUsername(a.username); setError(''); passwordRef.current?.focus(); };
 
   return (
     <div className="grid min-h-full lg:grid-cols-[1.1fr_1fr]">
-      {/* Brand panel */}
-      <div className="aurora relative hidden overflow-hidden bg-gradient-to-br from-navy-900 via-[#0E2A5C] to-navy-800 p-12 text-white lg:flex lg:flex-col">
+      {/* Brand panel (wide screens only) */}
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-navy-900 via-[#0E2A5C] to-navy-800 p-12 text-white lg:flex lg:flex-col">
         <div className="bg-grid absolute inset-0 opacity-60" />
-        <div className="absolute -right-32 -top-32 h-96 w-96 animate-float rounded-full bg-blue-500/25 blur-3xl" />
-        <div className="absolute -bottom-40 left-10 h-96 w-96 animate-float-slow rounded-full bg-indigo-500/25 blur-3xl" />
-        <div className="absolute left-1/2 top-1/3 h-56 w-56 animate-float rounded-full bg-purple-500/15 blur-3xl [animation-delay:-7s]" />
         <div className="relative flex items-center gap-3">
           <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 shadow-lg shadow-blue-900/50">
-            <svg viewBox="0 0 64 64" className="h-6 w-6"><path d="M32 10 52 52H41.5L32 31 22.5 52H12Z" fill="#fff" /><circle cx="32" cy="45" r="4.5" fill="#F59E0B" /></svg>
+            <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden><path d="M32 10 52 52H41.5L32 31 22.5 52H12Z" fill="#fff" /><circle cx="32" cy="45" r="4.5" fill="#F59E0B" /></svg>
           </div>
           <div>
             <p className="text-lg font-extrabold tracking-tight">AASIOM Command OS</p>
             <p className="text-xs text-blue-200/70">Office of the Deputy Municipal Commissioner · Zone II</p>
           </div>
         </div>
-        <div className="relative mt-auto max-w-lg animate-fade-up">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-blue-100"><Sparkles className="h-3.5 w-3.5 text-amber-300" /> Less coordination. More governance.</p>
-          <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">One desk for every <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">appointment, visitor and commitment.</span></h1>
+        <div className="relative mt-auto max-w-lg">
+          <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">One desk for every appointment, visitor and commitment.</h1>
           <p className="mt-4 text-[15px] leading-relaxed text-blue-100/80">A single calendar and visitor queue, a ledger that tracks every instruction until it is done and verified, and a one-minute daily briefing. Humans approve everything.</p>
-          <div className="stagger mt-10 grid grid-cols-2 gap-3">
+          <div className="mt-10 grid grid-cols-2 gap-3">
             {[
               [CalendarCheck2, 'Calendar & queue', 'Requests, walk-ins, tokens, wait estimates'],
               [ListChecks, 'Commitment ledger', 'Owner, due date, evidence, verification'],
               [BellOff, 'Peace Mode', 'Three-tier notifications, focus protection'],
               [ShieldCheck, 'Audit by design', 'Hash-chained ledger of every action'],
-            ].map(([I, t, d]) => {
+            ].map(([I, title, d]) => {
               const Icon = I as typeof Lock;
               return (
-                <div key={t as string} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.08]">
-                  <Icon className="h-5 w-5 text-blue-300" />
-                  <p className="mt-2 text-sm font-semibold">{t as string}</p>
+                <div key={title as string} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                  <Icon className="h-5 w-5 text-blue-300" aria-hidden />
+                  <p className="mt-2 text-sm font-semibold">{title as string}</p>
                   <p className="mt-0.5 text-xs text-blue-100/60">{d as string}</p>
                 </div>
               );
@@ -88,103 +110,103 @@ export default function SignIn() {
       </div>
 
       {/* Form panel */}
-      <div className="flex flex-col bg-surface">
-        <div className="flex items-center justify-between border-b border-line px-4 py-3 text-xs sm:px-6">
-          <div className="flex min-w-0 items-center gap-2"><span className="shrink-0 whitespace-nowrap rounded-full bg-amber-400/15 px-2.5 py-1 font-bold text-amber-700 dark:text-amber-300">SYNTHETIC DATA</span><BackendStatusPill /></div>
+      <div className="flex min-w-0 flex-col bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 text-xs sm:px-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="whitespace-nowrap rounded-full bg-amber-400/15 px-2.5 py-1 font-bold text-amber-700 dark:text-amber-300">{t('synthetic')}</span>
+            <BackendStatusPill />
+          </div>
           <div className="hidden items-center gap-4 font-medium text-muted sm:flex">
-            <Link to="/public/request" className="flex items-center gap-1.5 hover:text-primary"><Globe className="h-3.5 w-3.5" />Request a meeting</Link>
-            <Link to="/public/status" className="flex items-center gap-1.5 hover:text-primary"><Ticket className="h-3.5 w-3.5" />Visitor status</Link>
+            <Link to="/public/request" className="flex items-center gap-1.5 hover:text-primary"><Globe className="h-3.5 w-3.5" aria-hidden />{translate('requestMeeting', lang)}</Link>
+            <Link to="/public/status" className="flex items-center gap-1.5 hover:text-primary"><Ticket className="h-3.5 w-3.5" aria-hidden />{translate('checkStatus', lang)}</Link>
           </div>
         </div>
-        <div className="flex flex-1 items-center justify-center p-6 sm:p-10">
-          <div className="w-full max-w-md">
-            <div className="mb-8 flex items-center gap-2">
-              {(['role', 'mfa', 'device'] as Step[]).map((s, i) => (
-                <div key={s} className="flex flex-1 items-center gap-2">
-                  <div className={cn('grid h-7 w-7 place-items-center rounded-full text-xs font-bold', step === s ? 'bg-primary text-white' : (['role', 'mfa', 'device'].indexOf(step) > i ? 'bg-ok text-white' : 'bg-surface-2 text-muted ring-1 ring-line'))}>
-                    {['role', 'mfa', 'device'].indexOf(step) > i ? <CheckCircle2 className="h-4 w-4" /> : i + 1}
-                  </div>
-                  <span className={cn('text-xs font-semibold', step === s ? 'text-ink' : 'text-muted')}>{['Account', 'Verify', 'Device'][i]}</span>
-                  {i < 2 && <div className="h-px flex-1 bg-line" />}
-                </div>
+
+        <div className="flex flex-1 justify-center px-4 py-8 sm:items-center sm:p-10">
+          <div className="w-full min-w-0 max-w-md">
+            {/* Language choice, always visible */}
+            <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label={t('language')}>
+              <span className="mr-1 text-sm font-semibold text-muted">{t('language')}</span>
+              {(['en', 'mr', 'hi'] as Lang[]).map((l) => (
+                <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} lang={l}
+                  className={cn('min-h-[44px] rounded-lg border px-4 text-base font-semibold transition', lang === l ? 'border-primary bg-primary text-white' : 'border-line bg-surface text-ink hover:border-primary/50')}>
+                  {LANG_LABEL[l]}
+                </button>
               ))}
             </div>
 
-            {step === 'role' && (
-              <div className="animate-fade-in">
-                <h2 className="text-2xl font-bold tracking-tight">Sign in</h2>
-                <p className="mt-1 text-sm text-muted">Choose a demo account. Each role sees only the screens it is permitted to (RBAC).</p>
-                <div className="stagger mt-6 grid max-h-[380px] grid-cols-1 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
-                  {DEMO_ROLES.map((r) => (
-                    <button key={r} onClick={() => setRole(r)}
-                      className={cn('rounded-xl border p-3 text-left transition duration-200', role === r ? 'border-primary bg-primary/[0.06] ring-4 ring-primary/10' : 'border-line hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card')}>
-                      <div className="flex items-center gap-2">
-                        <span className={cn('h-2.5 w-2.5 rounded-full bg-gradient-to-br', ROLE_META[r].color)} />
-                        <span className="text-[13px] font-semibold">{ROLE_META[r].name}</span>
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted">{ROLE_META[r].description}</p>
-                    </button>
-                  ))}
+            <h2 className="text-3xl font-bold tracking-tight">{t('title')}</h2>
+            <p className="mt-2 text-base text-muted">{t('lead')}</p>
+
+            {USE_MOCK && (
+              <div className="mt-5 flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/[0.08] p-4 text-amber-900 dark:text-amber-100" role="note">
+                <MonitorSmartphone className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+                <div>
+                  <p className="text-base font-bold">{t('previewTitle')}</p>
+                  <p className="mt-1 text-sm">{t('previewBody')}</p>
                 </div>
-                <Button className="mt-6 w-full" size="lg" iconRight={ArrowRight} onClick={() => { setOtp(['', '', '', '', '', '']); setStep('mfa'); }}>Continue</Button>
-                {role === 'ROLE-11' && <p className="mt-3 text-center text-xs text-priv">Opens the separate Private app — its own identity, keys and store.</p>}
               </div>
             )}
 
-            {step === 'mfa' && (
-              <div className="animate-fade-in">
-                <button onClick={() => setStep('role')} className="mb-4 flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink"><ArrowLeft className="h-3.5 w-3.5" />Back</button>
-                <h2 className="text-2xl font-bold tracking-tight">{usesPasskey ? 'Confirm with your passkey' : usesPin ? 'Enter desk PIN' : 'Two-step verification'}</h2>
-                <p className="mt-1 text-sm text-muted">{ROLE_META[role].name} accounts use {usesPasskey ? 'a phishing-resistant passkey (FIDO2)' : usesPin ? 'a PIN on a locked-down device, shift-based session' : 'an authenticator app code'}.</p>
-                {usesPasskey ? (
-                  <button onClick={verify} disabled={verifying} className="group mt-8 flex w-full flex-col items-center rounded-2xl border-2 border-dashed border-primary/30 bg-primary/[0.03] p-8 transition hover:border-primary/60">
-                    <div className={cn('grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg', verifying && 'animate-pulse')}>
-                      {verifying ? <Loader2 className="h-9 w-9 animate-spin" /> : <Fingerprint className="h-10 w-10" />}
-                    </div>
-                    <p className="mt-4 text-sm font-semibold">{verifying ? 'Verifying…' : 'Touch your security key or use biometrics'}</p>
-                    <p className="mt-1 text-xs text-muted">Simulated in this demo — click to continue</p>
+            <form className="mt-6 space-y-5" onSubmit={submit} noValidate autoComplete="off">
+              <div>
+                <label htmlFor="signin-username" className="mb-2 block text-base font-semibold">{t('username')}</label>
+                <input id="signin-username" ref={usernameRef} value={username} onChange={(e) => setUsername(e.target.value)}
+                  className="input h-12 text-base" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={64}
+                  aria-invalid={!!error} aria-describedby={error ? 'signin-error' : undefined} autoFocus />
+              </div>
+              <div>
+                <label htmlFor="signin-password" className="mb-2 block text-base font-semibold">{t('password')}</label>
+                <div className="flex gap-2">
+                  <input id="signin-password" ref={passwordRef} value={password} onChange={(e) => setPassword(e.target.value)}
+                    type={showPassword ? 'text' : 'password'} className="input h-12 min-w-0 flex-1 text-base" autoComplete="off"
+                    autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={256}
+                    aria-invalid={!!error} aria-describedby={error ? 'signin-error' : undefined} />
+                  <button type="button" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword} aria-controls="signin-password"
+                    aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+                    className="flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink hover:border-primary/50">
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+                    {showPassword ? t('hide') : t('show')}
                   </button>
-                ) : (
-                  <>
-                    <div className="mt-8 flex justify-center gap-2">
-                      {otp.slice(0, usesPin ? 4 : 6).map((v, i) => (
-                        <input key={i} ref={(el) => (otpRefs.current[i] = el)} value={v} inputMode="numeric" maxLength={1} aria-label={`Digit ${i + 1}`}
-                          type={usesPin ? 'password' : 'text'}
-                          onChange={(e) => {
-                            const d = e.target.value.replace(/\D/g, '');
-                            const n = [...otp]; n[i] = d; setOtp(n);
-                            if (d && i < (usesPin ? 3 : 5)) otpRefs.current[i + 1]?.focus();
-                          }}
-                          onKeyDown={(e) => { if (e.key === 'Backspace' && !otp[i] && i > 0) otpRefs.current[i - 1]?.focus(); if (e.key === 'Enter') verify(); }}
-                          className="h-14 w-12 rounded-xl border border-line bg-surface text-center text-xl font-bold focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15" />
-                      ))}
-                    </div>
-                    <p className="mt-3 text-center text-xs text-muted">Demo: any digits work</p>
-                    <Button className="mt-6 w-full" size="lg" loading={verifying} icon={KeyRound} onClick={verify}>{verifying ? 'Verifying' : 'Verify'}</Button>
-                  </>
-                )}
-                {error && <p className="mt-3 text-center text-sm font-medium text-danger">{error}</p>}
-              </div>
-            )}
-
-            {step === 'device' && (
-              <div className="animate-fade-in">
-                <div className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-ok/10 text-ok"><MonitorSmartphone className="h-6 w-6" /></div>
-                <h2 className="text-2xl font-bold tracking-tight">Bind this device</h2>
-                <p className="mt-1 text-sm text-muted">Official accounts work only on bound devices. You can revoke it any time from Account & devices.</p>
-                <Field label="Device name" className="mt-6"><Input value={device} onChange={(e) => setDevice(e.target.value)} autoFocus /></Field>
-                <div className="mt-4 rounded-xl bg-surface-2 p-3 text-xs text-muted ring-1 ring-line">
-                  <p className="flex items-center gap-2"><Lock className="h-3.5 w-3.5" /> Session timeout and re-verification apply. Sign-ins are written to the audit ledger.</p>
                 </div>
-                <Button className="mt-6 w-full" size="lg" loading={verifying} iconRight={ArrowRight} onClick={finish}>Bind device and continue</Button>
-                {error && <p className="mt-3 text-center text-sm font-medium text-danger">{error}</p>}
               </div>
+
+              {error && <p id="signin-error" role="alert" className="rounded-lg bg-red-500/10 px-3 py-2.5 text-base font-medium text-danger">{error}</p>}
+
+              <Button type="submit" className="min-h-[52px] w-full text-base" size="lg" loading={busy} icon={LogIn}>{busy ? t('signingIn') : t('submit')}</Button>
+            </form>
+
+            {demo.known && !demo.on && !USE_MOCK && (
+              <p className="mt-4 flex gap-2 text-sm text-muted"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t('noPassword')}</p>
             )}
 
-            <div className="mt-10 grid grid-cols-3 gap-2 border-t border-line pt-6 text-center">
-              <Link to="/public/request" className="rounded-xl p-2 text-xs text-muted hover:bg-surface-2 hover:text-ink"><Globe className="mx-auto mb-1 h-4 w-4" />Public request</Link>
-              <Link to="/public/status" className="rounded-xl p-2 text-xs text-muted hover:bg-surface-2 hover:text-ink"><Ticket className="mx-auto mb-1 h-4 w-4" />Token status</Link>
-              <a href="#about" onClick={(e) => e.preventDefault()} className="rounded-xl p-2 text-xs text-muted"><Building2 className="mx-auto mb-1 h-4 w-4" />BMC Zone II</a>
+            {demo.on && demo.accounts.length > 0 && (
+              <section className="mt-8 border-t border-line pt-6" aria-labelledby="demo-accounts">
+                <h3 id="demo-accounts" className="text-base font-bold">{t('demoTitle')}</h3>
+                <p className="mt-1 text-sm text-muted">{USE_MOCK ? t('previewBody') : t('demoHint')}</p>
+                <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {demo.accounts.map((a) => (
+                    <li key={a.username}>
+                      <button type="button" onClick={() => pick(a)}
+                        className={cn('flex min-h-[52px] w-full flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition', username === a.username ? 'border-primary bg-primary/[0.06]' : 'border-line hover:border-primary/50')}>
+                        <span className="flex items-center gap-2 text-sm font-semibold leading-snug">
+                          <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br', ROLE_META[a.role]?.color)} aria-hidden />
+                          {a.post}
+                        </span>
+                        <span className="mt-0.5 font-mono text-xs text-muted">{a.username}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {demo.accounts.some((a) => a.role === 'ROLE-11') && <p className="mt-3 text-sm text-priv">{t('privateNote')}</p>}
+              </section>
+            )}
+
+            <p className="mt-8 flex gap-2 text-sm text-muted"><Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t('sharedDevice')}</p>
+
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 text-sm font-medium sm:hidden">
+              <Link to="/public/request" className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-primary"><Globe className="h-4 w-4" aria-hidden />{translate('requestMeeting', lang)}</Link>
+              <Link to="/public/status" className="flex min-h-[44px] items-center gap-1.5 text-muted hover:text-primary"><Ticket className="h-4 w-4" aria-hidden />{translate('checkStatus', lang)}</Link>
             </div>
           </div>
         </div>

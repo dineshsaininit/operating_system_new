@@ -11,6 +11,7 @@ import { api } from '@/services/api';
 import { resetDemoData } from '@/data/mockDb';
 import { cn, relative } from '@/lib/utils';
 import { LANG_LABEL } from '@/i18n/strings';
+import { tSignIn } from '@/i18n/signInStrings';
 import { Avatar, Badge, Modal, ReleaseBadge } from '@/components/ui';
 import { CommandPalette } from './CommandPalette';
 import { BackendStatusPill } from '@/components/BackendStatus';
@@ -146,10 +147,8 @@ function NotificationPopover({ counts, onClose }: { counts: ReturnType<typeof us
 }
 
 function UserMenu({ onClose }: { onClose: () => void }) {
-  const { session, signOut, switchRole, theme, setTheme, lang, setLang, textScale, setTextScale, setShortcutsOpen } = useApp();
+  const { session, signOut, theme, setTheme, lang, setLang, textScale, setTextScale, setShortcutsOpen } = useApp();
   const nav = useNavigate();
-  const [roleOpen, setRoleOpen] = useState(false);
-  const roles: RoleId[] = ['ROLE-01', 'ROLE-02', 'ROLE-03', 'ROLE-04', 'ROLE-05', 'ROLE-06', 'ROLE-07', 'ROLE-08', 'ROLE-09', 'ROLE-10', 'ROLE-11'];
   const u = session!.user;
   return (
     <div className="absolute right-0 top-12 z-50 w-72 origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
@@ -184,17 +183,8 @@ function UserMenu({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <div className="border-t border-line p-1.5">
-        <button onClick={() => setRoleOpen((v) => !v)} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Repeat2 className="h-4 w-4 text-muted" />Switch demo role<ChevronDown className={cn('ml-auto h-4 w-4 text-muted transition', roleOpen && 'rotate-180')} /></button>
-        {roleOpen && (
-          <div className="max-h-56 overflow-y-auto px-1.5 pb-1">
-            {roles.map((r) => (
-              <button key={r} onClick={async () => { await switchRole(r); onClose(); nav(ROLE_META[r].home); }}
-                className={cn('flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-surface-2', r === u.role && 'text-primary')}>
-                <span>{ROLE_META[r].name}</span><span className="font-mono text-[10px] text-muted">{r}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        {/* No password-free role switching: another account means signing out and signing in again. */}
+        <button onClick={async () => { onClose(); await signOut(); nav('/', { replace: true }); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Repeat2 className="h-4 w-4 text-muted" />{tSignIn('signInAsOther', lang)}</button>
         <Link to="/account" onClick={onClose} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><UserCircle className="h-4 w-4 text-muted" />Account & devices</Link>
         <button onClick={() => { onClose(); setShortcutsOpen(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Keyboard className="h-4 w-4 text-muted" />Keyboard shortcuts</button>
         <button onClick={() => { if (confirm('Reset all synthetic demo data to its original state?')) resetDemoData(); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><RotateCcw className="h-4 w-4 text-muted" />Reset demo data</button>

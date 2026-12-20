@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
-import { attachPrivateSession, attachSession, tokenOf } from './auth.js';
+import { attachPrivateSession, attachSession, demoAccountList, tokenOf } from './auth.js';
 import { config } from './config.js';
 import { errorHandler, fail } from './errors.js';
 import { ai } from './routes/ai.js';
@@ -26,7 +26,11 @@ export function createApp() {
   app.use((_req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Cache-Control', 'no-store'); next(); });
 
   const api = express.Router();
-  api.get('/health', (_req, res) => { res.json({ ok: true, service: 'aasiom-command-os-backend', demoMode: config.demoMode, time: new Date().toISOString() }); });
+  api.get('/health', (_req, res) => {
+    // Demo mode only: the synthetic accounts by job title, so the sign-in page can fill in a username.
+    const demoAccounts = config.demoMode ? demoAccountList() : undefined;
+    res.json({ ok: true, service: 'aasiom-command-os-backend', demoMode: config.demoMode, demoAccounts, time: new Date().toISOString() });
+  });
 
   // Private service first, with its own session lookup — official middleware never sees it.
   api.use('/private', priv);
