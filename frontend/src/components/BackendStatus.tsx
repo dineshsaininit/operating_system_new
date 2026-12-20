@@ -41,7 +41,7 @@ export function useBackendStatus(): BackendState {
   return s;
 }
 
-/** Compact pill: "Live API · 12 ms" / "Backend offline" / "Demo mode". */
+/** Compact pill: "Connected" / "Server not reachable" / "Demo mode". */
 export function BackendStatusPill({ className, variant = 'light' }: { className?: string; variant?: 'light' | 'dark' }) {
   const s = useBackendStatus();
   const [open, setOpen] = useState(false);
@@ -53,8 +53,8 @@ export function BackendStatusPill({ className, variant = 'light' }: { className?
   }, []);
 
   const meta = {
-    live: { dot: 'bg-emerald-500', ring: 'bg-emerald-500/50', text: s.mode === 'live' ? `Live API · ${s.latencyMs} ms` : '', tone: variant === 'dark' ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-emerald-500/30 bg-emerald-500/[0.08] text-emerald-700 dark:text-emerald-300', icon: Server },
-    offline: { dot: 'bg-red-500', ring: 'bg-red-500/50', text: 'Backend offline', tone: variant === 'dark' ? 'border-red-400/30 bg-red-400/10 text-red-200' : 'border-red-500/30 bg-red-500/[0.08] text-red-700 dark:text-red-300', icon: ServerOff },
+    live: { dot: 'bg-emerald-500', ring: 'bg-emerald-500/50', text: s.mode === 'live' ? 'Connected' : '', tone: variant === 'dark' ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-emerald-500/30 bg-emerald-500/[0.08] text-emerald-700 dark:text-emerald-300', icon: Server },
+    offline: { dot: 'bg-red-500', ring: 'bg-red-500/50', text: 'Server not reachable', tone: variant === 'dark' ? 'border-red-400/30 bg-red-400/10 text-red-200' : 'border-red-500/30 bg-red-500/[0.08] text-red-700 dark:text-red-300', icon: ServerOff },
     mock: { dot: 'bg-amber-500', ring: '', text: 'Demo mode', tone: variant === 'dark' ? 'border-amber-300/30 bg-amber-300/10 text-amber-100' : 'border-amber-500/30 bg-amber-500/[0.08] text-amber-700 dark:text-amber-300', icon: FlaskConical },
     checking: { dot: 'bg-slate-400', ring: 'bg-slate-400/50', text: 'Connecting…', tone: variant === 'dark' ? 'border-white/20 bg-white/5 text-slate-200' : 'border-line bg-surface-2 text-muted', icon: Activity },
   }[s.mode];
@@ -62,7 +62,7 @@ export function BackendStatusPill({ className, variant = 'light' }: { className?
 
   return (
     <div ref={ref} className={cn('relative', className)}>
-      <button onClick={() => setOpen((v) => !v)} className={cn('flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition hover:brightness-105', meta.tone)} aria-label={`Backend status: ${meta.text}`}>
+      <button onClick={() => setOpen((v) => !v)} className={cn('flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition hover:brightness-105', meta.tone)} aria-label={`Server status: ${meta.text}`}>
         <span className="relative flex h-2 w-2">
           {meta.ring && <span className={cn('absolute inline-flex h-full w-full animate-ping-soft rounded-full', meta.ring)} />}
           <span className={cn('relative inline-flex h-2 w-2 rounded-full', meta.dot)} />

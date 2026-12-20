@@ -13,7 +13,7 @@ import { cn, relative } from '@/lib/utils';
 import { LANG_LABEL, fill } from '@/i18n/strings';
 import { fmtClock } from '@/components/officer';
 import { tSignIn } from '@/i18n/signInStrings';
-import { Avatar, Badge, Modal, ReleaseBadge } from '@/components/ui';
+import { Avatar, Badge, Modal } from '@/components/ui';
 import { CommandPalette } from './CommandPalette';
 import { BackendStatusPill } from '@/components/BackendStatus';
 import type { Lang, RoleId } from '@/types';
@@ -102,7 +102,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Retu
                         <i.icon className={cn('h-[17px] w-[17px] shrink-0', isActive && !i.path.includes('#') ? 'text-blue-300' : 'text-slate-400 group-hover:text-slate-200')} />
                         <span className="flex-1 truncate">{i.i18n ? t(i.i18n) : i.label}</span>
                         {count > 0 && <span className="rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 px-1.5 py-px text-[10px] font-bold text-white shadow-[0_0_10px_rgb(59_130_246/0.5)]">{count}</span>}
-                        {i.release !== 'P0' && <ReleaseBadge release={i.release} className="opacity-70" />}
+
                       </>
                     )}
                   </NavLink>
@@ -113,7 +113,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Retu
         ))}
       </nav>
       <div className="border-t border-white/10 p-3 text-[10px] leading-relaxed text-slate-500">
-        SRS v1.1 · Final planning draft<br />Full stack · synthetic data only
+        AASIOM Command OS<br />Demonstration · synthetic data only
       </div>
     </div>
   );
@@ -251,7 +251,7 @@ function ExecBottomTabs() {
         const active = inPrimary ? inPrimary.to === i.to : i.to === '/exec/more';
         return (
           <Link key={i.to} to={i.to} aria-current={active ? 'page' : undefined}
-            className={cn('flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-xs font-semibold leading-tight', active ? 'text-primary' : 'text-muted hover:text-ink')}>
+            className={cn('flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-[length:min(0.75rem,17px)] font-semibold leading-tight', active ? 'text-primary' : 'text-muted hover:text-ink')}>
             <i.icon className="h-6 w-6 shrink-0" aria-hidden />
             <span className="max-w-full break-words">{i.label}</span>
             <span className={cn('mt-0.5 h-1 w-8 rounded-full', active ? 'bg-primary' : 'bg-transparent')} aria-hidden />
@@ -311,7 +311,9 @@ export function SyntheticStrip() {
 }
 
 export default function AppShell({ children }: { children?: ReactNode }) {
-  const { session, setPaletteOpen, t } = useApp();
+  const { session, setPaletteOpen, t, textScale } = useApp();
+  // At large text sizes a phone header has no room for the search words: show the icon and trim the padding.
+  const bigText = textScale >= 140;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
@@ -348,20 +350,20 @@ export default function AppShell({ children }: { children?: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[264px]">
         <SyntheticStrip />
         <Banners />
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur-xl sm:px-6">
-          <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-muted hover:bg-surface-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-          <button onClick={() => setPaletteOpen(true)} className="group flex h-10 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface-2/70 px-3 text-sm text-muted transition hover:border-primary/40">
-            <Search className="h-4 w-4" /><span className="flex-1 truncate text-left">{t('search')}</span>
+        <header className={cn('sticky top-0 z-20 flex h-16 items-center border-b border-line bg-surface/85 backdrop-blur-xl sm:gap-3 sm:px-6', bigText ? 'gap-1 px-2' : 'gap-3 px-4')}>
+          <button onClick={() => setMobileOpen(true)} className={cn('shrink-0 rounded-lg text-muted hover:bg-surface-2 sm:p-2 lg:hidden', bigText ? 'p-1' : 'p-2')} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
+          <button onClick={() => setPaletteOpen(true)} aria-label={t('search')} className={cn('group flex h-10 min-w-0 max-w-md items-center gap-2.5 rounded-xl border border-line bg-surface-2/70 text-sm text-muted transition hover:border-primary/40 sm:flex-1 sm:px-3', bigText ? 'px-2' : 'flex-1 px-3')}>
+            <Search className="h-4 w-4 shrink-0" aria-hidden /><span className={cn('flex-1 truncate text-left sm:block', bigText && 'hidden')}>{t('search')}</span>
             <span className="hidden items-center gap-0.5 sm:flex"><span className="kbd flex items-center"><Command className="h-2.5 w-2.5" /></span><span className="kbd">K</span></span>
           </button>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className={cn('ml-auto flex shrink-0 items-center sm:gap-1.5', bigText ? 'gap-0.5' : 'gap-1.5')}>
             <BackendStatusPill className="mr-1 hidden sm:block" />
             <div className="mr-2 hidden text-right xl:block">
               <p className="text-sm font-semibold tabular-nums text-ink">{clock.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}</p>
               <p className="text-[11px] text-muted">{clock.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}</p>
             </div>
             <div ref={notifRef} className="relative">
-              <button onClick={() => setNotifOpen((v) => !v)} className="relative rounded-xl p-2.5 text-muted transition hover:bg-surface-2 hover:text-ink" aria-label={`Notifications, ${counts.notifications} unread`}>
+              <button onClick={() => setNotifOpen((v) => !v)} className={cn('relative rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink sm:p-2.5', bigText ? 'p-1.5' : 'p-2.5')} aria-label={`Notifications, ${counts.notifications} unread`}>
                 <Bell key={counts.notifications} className={cn('h-5 w-5', counts.notifications > 0 && 'animate-wiggle')} />
                 {counts.notifications > 0 && <><span className="absolute right-1.5 top-1.5 h-4 w-4 animate-ping-soft rounded-full bg-danger/60" /><span className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-bold text-white ring-2 ring-surface">{counts.notifications}</span></>}
               </button>

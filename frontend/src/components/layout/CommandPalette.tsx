@@ -27,7 +27,7 @@ export function CommandPalette() {
     if (!role) return [];
     const go = (p: string) => () => { nav(p); setPaletteOpen(false); };
     const screens: Cmd[] = ALL_NAV_ITEMS.filter((i) => canAccess(role, i.path)).map((i) => ({
-      id: i.key, group: 'Screens', label: i.label, hint: `${i.screen} · ${i.keywords ?? ''}`, icon: i.icon, run: go(i.path), extra: <ReleaseBadge release={i.release} />,
+      id: i.key, group: 'Screens', label: i.label, hint: i.keywords ?? '', icon: i.icon, run: go(i.path), extra: <ReleaseBadge release={i.release} />,
     }));
     const records: Cmd[] = [];
     if (['ROLE-01', 'ROLE-02'].includes(role)) {

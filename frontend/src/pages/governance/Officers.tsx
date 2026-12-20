@@ -224,9 +224,9 @@ export function VolunteerDrives() {
   ]);
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Volunteer drives" subtitle="Track drives and hours — only if not already served by the public portal (DEC-042)." screen="SCR-36" release="P3" env="governance"
+      <PageHeader title="Volunteer drives" subtitle="Track drives and hours — only if not already served by the public portal." screen="SCR-36" release="P3" env="governance"
         actions={<Button icon={Plus} onClick={() => { setDrives([{ id: `VD-${drives.length + 1}`, title: 'New drive (synthetic)', date: new Date(Date.now() + 14 * 864e5).toISOString(), volunteers: 0, hours: 0 }, ...drives]); toast('success', 'Drive created'); }}>Create drive</Button>} />
-      <AuthorizationBanner decision="DEC-042">Future release concept (P3).</AuthorizationBanner>
+      <AuthorizationBanner decision="DEC-042">Planned for a later phase.</AuthorizationBanner>
       <div className="grid gap-4 md:grid-cols-2">{drives.map((d) => <Card key={d.id} className="p-5"><p className="font-semibold">{d.title}</p><p className="text-xs text-muted">{fmtDate(d.date)}</p><div className="mt-3 flex gap-3"><Badge tone="green">{d.volunteers} volunteers</Badge><Badge tone="blue">{d.hours} hours</Badge></div></Card>)}</div>
     </div>
   );

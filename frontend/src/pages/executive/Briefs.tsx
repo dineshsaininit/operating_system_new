@@ -114,7 +114,7 @@ export function Briefing() {
             </Card>
           ))}
           <Card className="border-dashed p-5">
-            <div className="flex items-center gap-3 text-sm text-muted"><Lock className="h-5 w-5" /><div><p className="font-semibold text-ink">Ward exceptions — not available</p><p>Section hidden — governance views not authorized (P2, DEC-006).</p></div></div>
+            <div className="flex items-center gap-3 text-sm text-muted"><Lock className="h-5 w-5" /><div><p className="font-semibold text-ink">Ward exceptions — not available</p><p>Section hidden — governance views are not authorized yet (planned for a later phase).</p></div></div>
           </Card>
         </div>
 

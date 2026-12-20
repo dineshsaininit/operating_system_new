@@ -50,7 +50,7 @@ npm run setup      # installs frontend + backend, creates the env files
 npm run dev        # starts both together
 ```
 
-Open **http://localhost:5173** and sign in with a username and password (see [Sign-in and passwords](#sign-in-and-passwords)). `backend/.env` from `npm run setup` turns on demo mode, so the demo password is printed in the backend output. The **Live API** pill in the top bar shows that the frontend is talking to the backend.
+Open **http://localhost:5173** and sign in with a username and password (see [Sign-in and passwords](#sign-in-and-passwords)). `backend/.env` from `npm run setup` turns on demo mode, so the demo password is printed in the backend output. The **Connected** pill in the top bar shows that the frontend is talking to the backend.
 
 > **AI features:** add your keys to `backend/.env` (`GROQ_API_KEY`, `GOOGLE_API_KEY`, `MISTRAL_API_KEY`). Keys live **only on the server** and never reach the browser.
 

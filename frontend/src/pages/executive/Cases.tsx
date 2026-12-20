@@ -6,7 +6,7 @@
  * screen says "Status unknown", asks the server whether that exact request (same request id) was applied, and
  * only offers "Send again" once the server says it was not. The server refuses to apply a request id twice.
  */
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronRight, CornerUpLeft, ExternalLink, History, Loader2, Paperclip, RefreshCw, Search } from 'lucide-react';
 import { useApi } from '@/services/useApi';
@@ -208,6 +208,9 @@ export function CaseDetail() {
   const [dialog, setDialog] = useState<null | 'approve' | 'return' | 'resubmit'>(null);
   const [text, setText] = useState('');
   const [touched, setTouched] = useState(false);
+  // The buttons sit below the facts. On a phone, bring the outcome into view so it is not missed.
+  const noteRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (phase.kind !== 'idle') noteRef.current?.scrollIntoView({ block: 'center' }); }, [phase.kind]);
 
   const busy = phase.kind === 'sending' || (phase.kind === 'unknown' && phase.checking);
   const blocked = busy || phase.kind === 'unknown' || !online;
@@ -284,7 +287,9 @@ export function CaseDetail() {
         <div><StatusWords c={c} mine={mine} /></div>
 
         {/* Outcome of the last send */}
-        <PhaseNote phase={phase} onCheck={() => void check()} onResend={() => pending.current && void send(pending.current)} onReload={() => { setPhase({ kind: 'idle' }); reload(); }} online={online} />
+        <div ref={noteRef} className={phase.kind === 'idle' ? 'hidden' : 'scroll-mt-24'}>
+          <PhaseNote phase={phase} onCheck={() => void check()} onResend={() => pending.current && void send(pending.current)} onReload={() => { setPhase({ kind: 'idle' }); reload(); }} online={online} />
+        </div>
 
         {c.lastReturn && (
           <div className="rounded-2xl border border-amber-600/40 bg-amber-50 p-4 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">

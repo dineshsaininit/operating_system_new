@@ -76,7 +76,6 @@ export function PublicRequest() {
     <PublicShell>
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div>
-          <Badge tone="teal" className="mb-2">SCR-29 · P0</Badge>
           <h1 className="text-3xl font-bold tracking-tight">{t('requestMeeting')}</h1>
           <p className="mt-1 text-sm text-muted">Fields marked * are required. You will receive a one-time password (OTP) to confirm your mobile number.</p>
           <Card className="mt-6 p-6">
@@ -158,7 +157,6 @@ export function PublicStatus() {
     <PublicShell>
       <div className="mx-auto max-w-xl">
         <Link to="/public/request" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" />Request a meeting</Link>
-        <Badge tone="teal" className="mb-2 block w-fit">SCR-30 · P0</Badge>
         <h1 className="text-3xl font-bold tracking-tight">Visitor status</h1>
         <p className="mt-1 text-sm text-muted">Enter your request reference (e.g. AR-1042) or token (e.g. W-13). You see only your own record.</p>
         <form className="mt-6 flex gap-2" onSubmit={(e) => { e.preventDefault(); check(); }}>

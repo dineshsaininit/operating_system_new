@@ -48,9 +48,13 @@ function TodayBody({ data }: { data: TodaySummary }) {
   const role = session!.user.role;
   const { emergency, nextAppointment: next, decisions, cases, severeWarning } = data;
   const more = decisions.total - decisions.top.length;
+  // The next appointment can be on a later day: say which, so its time is not read as today's.
+  const daysAhead = next ? Math.round((new Date(next.start).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5) : 0;
+  const nextDate = next ? fmtWhen(next.start, lang, { weekday: true, date: true, time: false }) : '';
+  const nextDay = daysAhead <= 0 ? '' : daysAhead === 1 ? `${t('tomorrow')} · ${nextDate}` : nextDate;
 
   return (
-    <div className="mt-4 space-y-4">
+    <div className="mt-4 space-y-4 break-words">
       {/* 1. Emergency */}
       {emergency && (
         <section className="rounded-2xl border-2 border-red-700 bg-red-50 p-4 text-red-900 dark:bg-red-950/40 dark:text-red-100" role="alert" aria-labelledby="today-emergency">
@@ -67,6 +71,7 @@ function TodayBody({ data }: { data: TodaySummary }) {
           <div className="flex flex-wrap items-start gap-3">
             <Clock className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden />
             <div className="min-w-0 flex-1">
+              {nextDay && <p className="text-sm font-semibold text-primary">{nextDay}</p>}
               <p className="text-base font-semibold tabular-nums text-ink">{fmtClock(next.start, lang)}–{fmtClock(next.end, lang)}</p>
               <p className="break-words text-base text-ink">{next.title}</p>
               {next.location && <p className="mt-0.5 flex items-center gap-1 text-sm text-muted"><MapPin className="h-4 w-4 shrink-0" aria-hidden />{next.location}</p>}

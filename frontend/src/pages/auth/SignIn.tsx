@@ -74,7 +74,7 @@ export default function SignIn() {
   return (
     <div className="grid min-h-full lg:grid-cols-[1.1fr_1fr]">
       {/* Brand panel (wide screens only) */}
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-navy-900 via-[#0E2A5C] to-navy-800 p-12 text-white lg:flex lg:flex-col">
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-navy-900 via-[#0E2A5C] to-navy-800 p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col xl:p-12">
         <div className="bg-grid absolute inset-0 opacity-60" />
         <div className="relative flex items-center gap-3">
           <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 shadow-lg shadow-blue-900/50">
@@ -82,18 +82,18 @@ export default function SignIn() {
           </div>
           <div>
             <p className="text-lg font-extrabold tracking-tight">AASIOM Command OS</p>
-            <p className="text-xs text-blue-200/70">Office of the Deputy Municipal Commissioner · Zone II</p>
+            <p className="text-xs text-blue-200/70">{t('panelOffice')}</p>
           </div>
         </div>
         <div className="relative mt-auto max-w-lg">
-          <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">One desk for every appointment, visitor and commitment.</h1>
-          <p className="mt-4 text-[15px] leading-relaxed text-blue-100/80">A single calendar and visitor queue, a ledger that tracks every instruction until it is done and verified, and a one-minute daily briefing. Humans approve everything.</p>
-          <div className="mt-10 grid grid-cols-2 gap-3">
+          <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight 2xl:text-5xl">{t('panelTitle')}</h1>
+          <p className="mt-4 text-[15px] leading-relaxed text-blue-100/80">{t('panelBody')}</p>
+          <div className="mt-8 grid grid-cols-2 gap-3">
             {[
-              [CalendarCheck2, 'Calendar & queue', 'Requests, walk-ins, tokens, wait estimates'],
-              [ListChecks, 'Commitment ledger', 'Owner, due date, evidence, verification'],
-              [BellOff, 'Peace Mode', 'Three-tier notifications, focus protection'],
-              [ShieldCheck, 'Audit by design', 'Hash-chained ledger of every action'],
+              [CalendarCheck2, t('panelCalendar'), t('panelCalendarSub')],
+              [ListChecks, t('panelLedger'), t('panelLedgerSub')],
+              [BellOff, t('panelPeace'), t('panelPeaceSub')],
+              [ShieldCheck, t('panelAudit'), t('panelAuditSub')],
             ].map(([I, title, d]) => {
               const Icon = I as typeof Lock;
               return (
@@ -106,7 +106,7 @@ export default function SignIn() {
             })}
           </div>
         </div>
-        <p className="relative mt-10 text-[11px] text-blue-200/50">Final planning draft — pending approval. Synthetic data only until written institutional authorization (Gate 0).</p>
+        <p className="relative mt-8 text-xs text-blue-200/70">{t('panelFoot')}</p>
       </div>
 
       {/* Form panel */}

@@ -60,7 +60,7 @@ function PrivateUnlock({ onUnlock }: { onUnlock: () => void }) {
       <div className="w-full max-w-sm text-center">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white/10"><ShieldCheck className="h-8 w-8" /></div>
         <h1 className="mt-5 text-2xl font-bold">Private Wealth & Life</h1>
-        <p className="mt-1 text-sm text-purple-200">SCR-46 · Separate app with its own identity and client-held keys. No official data enters here.</p>
+        <p className="mt-1 text-sm text-purple-200">Separate app with its own identity and client-held keys. No official data enters here.</p>
         <button onClick={unlock} disabled={busy || !!cooldown} className="mx-auto mt-10 grid h-28 w-28 place-items-center rounded-full bg-white/10 ring-4 ring-white/20 transition hover:bg-white/15 disabled:opacity-50">
           {busy ? <Loader2 className="h-12 w-12 animate-spin" /> : <Fingerprint className="h-14 w-14" />}
         </button>

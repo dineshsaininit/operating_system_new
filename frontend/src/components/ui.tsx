@@ -114,8 +114,10 @@ export function Badge({ tone = 'gray', children, className, dot, icon: Icon }: {
 }
 
 const RELEASE_TONE: Record<Release, Tone> = { P0: 'blue', P1: 'teal', P2: 'amber', P3: 'gray', PT: 'purple' };
+/** Marks screens that belong to a later phase. Finished screens carry no badge. */
 export function ReleaseBadge({ release, className }: { release: Release; className?: string }) {
-  return <span title={`Planned release ${release}`} className={cn('rounded px-1.5 py-px font-mono text-[9px] font-bold ring-1 ring-inset', TONES[RELEASE_TONE[release]], className)}>{release}</span>;
+  if (release === 'P0' || release === 'PT') return null;
+  return <Badge tone={RELEASE_TONE[release]} className={className}>Later phase</Badge>;
 }
 
 export function DraftLabel() {
@@ -302,14 +304,14 @@ export function StatCard({ label, value, icon: Icon, tone = 'blue', hint, onClic
   );
 }
 
-export function PageHeader({ title, subtitle, actions, screen, release, env }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; screen?: string; release?: Release; env?: 'executive' | 'governance' | 'private' | 'platform' | 'public' }) {
+/** `screen` is the planning reference of a page. It is kept in the code and not shown to office staff. */
+export function PageHeader({ title, subtitle, actions, release, env }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; screen?: string; release?: Release; env?: 'executive' | 'governance' | 'private' | 'platform' | 'public' }) {
   const envTone: Record<string, Tone> = { executive: 'blue', governance: 'green', private: 'purple', platform: 'gray', public: 'teal' };
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           {env && <Badge tone={envTone[env]} dot>{env === 'executive' ? 'Executive OS' : env === 'governance' ? 'Governance OS' : env === 'private' ? 'Private OS' : env === 'public' ? 'Public' : 'Platform'}</Badge>}
-          {screen && <span className="font-mono text-[10px] font-semibold text-muted">{screen}</span>}
           {release && <ReleaseBadge release={release} />}
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[26px]">{title}</h1>
@@ -320,13 +322,13 @@ export function PageHeader({ title, subtitle, actions, screen, release, env }: {
   );
 }
 
-export function AuthorizationBanner({ decision = 'DEC-006', children }: { decision?: string; children?: ReactNode }) {
+export function AuthorizationBanner({ children }: { decision?: string; children?: ReactNode }) {
   return (
     <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 text-sm">
       <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warn" />
       <div className="text-ink/90">
         <span className="font-semibold">Concept on synthetic data.</span>{' '}
-        {children ?? <>Live data requires written authorization for each source ({decision}). Source times are shown on every number.</>}
+        {children ?? <>Live data requires written authorization for each source. Source times are shown on every number.</>}
       </div>
     </div>
   );

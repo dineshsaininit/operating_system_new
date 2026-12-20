@@ -34,13 +34,13 @@ export function ReturnedByOfficer() {
           <ul className="space-y-2">
             {data.map((r) => (
               <li key={r.id} className="rounded-xl border border-line p-3">
-                <div className="flex flex-wrap items-start gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
                     <Link to={`/exec/cases/${encodeURIComponent(r.id)}`} className="inline-flex min-h-11 items-center break-words text-base font-semibold text-ink underline-offset-2 hover:text-primary hover:underline">{r.title}</Link>
                     <p className="break-words text-base text-ink"><span className="font-semibold">{t('reasonLabel')}:</span> {r.reason}</p>
                     <p className="text-sm text-muted">{f('returnedAt', { time: fmtWhen(r.returnedAt, lang) })} · {f('byWhom', { who: r.returnedBy })} · {r.responsibleOfficer}{r.ward ? ` · ${f('wardN', { w: r.ward })}` : ''}</p>
                   </div>
-                  <button type="button" className={tapPrimary} onClick={() => setOpen(r)}><RefreshCw className="h-4 w-4" aria-hidden />{t('resubmit')}</button>
+                  <button type="button" className={cn(tapPrimary, 'w-full shrink-0 sm:w-auto')} onClick={() => setOpen(r)}><RefreshCw className="h-4 w-4" aria-hidden />{t('resubmit')}</button>
                 </div>
               </li>
             ))}

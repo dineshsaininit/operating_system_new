@@ -209,7 +209,7 @@ export function DraftsOutbox() {
                     <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{d.title}</p>{d.aiGenerated && <DraftLabel />}<Badge tone={DRAFT_META[d.status].tone}>{DRAFT_META[d.status].label}</Badge></div>
                     <p className="text-xs text-muted">To {d.recipient || '—'} · {d.channel.toUpperCase()} · {LANG_LABEL[d.language]} · {relative(d.updatedAt)}</p>
                     <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-ink/80">{d.body}</p>
-                    {d.status === 'failed' && <p className="mt-2 flex items-center gap-1 text-xs font-medium text-danger"><Ban className="h-3.5 w-3.5" />SMS sender ID not approved (DEC-010)</p>}
+                    {d.status === 'failed' && <p className="mt-2 flex items-center gap-1 text-xs font-medium text-danger"><Ban className="h-3.5 w-3.5" />SMS sender ID not approved</p>}
                   </div>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2 border-t border-line bg-surface-2/40 px-5 py-3">
@@ -230,7 +230,7 @@ export function DraftsOutbox() {
             <Field label="Title" required className="sm:col-span-2"><Input value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></Field>
             <Field label="Recipient"><Input value={edit.recipient} onChange={(e) => setEdit({ ...edit, recipient: e.target.value })} /></Field>
             <Field label="Template"><Select value={edit.template} onChange={(e) => setEdit({ ...edit, template: e.target.value })}>{TEMPLATES.map((t) => <option key={t}>{t}</option>)}</Select></Field>
-            <Field label="Channel" hint={!db.config.smsSenderApproved ? 'SMS blocked until sender ID approved (DEC-010)' : undefined}><Select value={edit.channel} onChange={(e) => setEdit({ ...edit, channel: e.target.value as Draft['channel'] })}><option value="email">E-mail</option><option value="sms">SMS</option><option value="letter">Letter</option><option value="in-app">In-app</option></Select></Field>
+            <Field label="Channel" hint={!db.config.smsSenderApproved ? 'SMS blocked until sender ID approved' : undefined}><Select value={edit.channel} onChange={(e) => setEdit({ ...edit, channel: e.target.value as Draft['channel'] })}><option value="email">E-mail</option><option value="sms">SMS</option><option value="letter">Letter</option><option value="in-app">In-app</option></Select></Field>
             <Field label="Language"><Select value={edit.language} onChange={(e) => setEdit({ ...edit, language: e.target.value as Lang })}>{(['en', 'mr', 'hi'] as Lang[]).map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}</Select></Field>
             {aiEnabled() && (
               <div className="rounded-xl border border-orange-500/25 bg-orange-500/[0.04] p-3 sm:col-span-2">

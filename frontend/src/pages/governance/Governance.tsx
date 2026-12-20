@@ -145,7 +145,7 @@ export function DepartmentCoordination() {
   return (
     <div className="animate-fade-in">
       <PageHeader title="Department coordination" subtitle="Cross-department tasks with one owner and supporting posts. Only the owner submits." screen="SCR-18" release="P2" env="governance" />
-      <AuthorizationBanner decision="DEC-014">Department reporting lines must be confirmed (DEC-014) before officers are onboarded.</AuthorizationBanner>
+      <AuthorizationBanner decision="DEC-014">Department reporting lines must be confirmed before officers are onboarded.</AuthorizationBanner>
       {loading ? <Card><SkeletonList /></Card> : (
         <div className="grid gap-4 lg:grid-cols-2">
           {shared.map((t) => (
@@ -169,7 +169,7 @@ export function StatutoryItems() {
   return (
     <div className="animate-fade-in">
       <PageHeader title="Statutory items" subtitle="RTI, legislature questions, RTS and notices. Due dates come only from validated rule tables — otherwise the PA confirms each date." screen="SCR-39" release="P2" env="governance" actions={<Button icon={Plus} onClick={() => setAdding(true)}>Add item</Button>} />
-      <div className="mb-4"><InfoNote tone="amber" icon={ShieldAlert}>Time limits are not computed from unverified rules (DEC-038). Items with unverified rules show a manual date set by the PA.</InfoNote></div>
+      <div className="mb-4"><InfoNote tone="amber" icon={ShieldAlert}>Time limits are not computed from unverified rules. Items with unverified rules show a manual date set by the PA.</InfoNote></div>
       <Card className="overflow-hidden">
         {loading ? <SkeletonList /> : (
           <TableWrap>
@@ -249,7 +249,7 @@ export function LegalAudit() {
   );
 }
 
-/** Schematic map — real GIS tiles need authorization (DEC-006); this draws a synthetic ward layout. */
+/** Schematic map — real GIS tiles need authorization; this draws a synthetic ward layout. */
 export function MapView() {
   const [layers, setLayers] = useState({ grievances: true, projects: true, csr: false, inspections: true });
   const [sel, setSel] = useState<string | null>(null);
@@ -270,7 +270,7 @@ export function MapView() {
   return (
     <div className="animate-fade-in">
       <PageHeader title="Map" subtitle="Authorized items on a base map. Every item is also available as a list (keyboard alternative)." screen="SCR-37" release="P2" env="governance" />
-      <AuthorizationBanner>Schematic synthetic layout. Real base layers and overlays need written authorization for each GIS source (DEC-006).</AuthorizationBanner>
+      <AuthorizationBanner>Schematic synthetic layout. Real base layers and overlays need written authorization for each GIS source.</AuthorizationBanner>
       <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
         <Card className="overflow-hidden p-3">
           <svg viewBox="0 0 500 420" className="w-full rounded-xl bg-surface-2" role="img" aria-label="Schematic map of wards W1 to W4 with item markers">

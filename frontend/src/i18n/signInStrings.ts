@@ -27,6 +27,18 @@ const dict = {
   sharedDevice: { en: 'On a shared computer, sign out when you finish.', mr: 'सामायिक संगणकावर काम संपल्यावर साइन आउट करा.', hi: 'साझा कंप्यूटर पर काम पूरा होने पर साइन आउट करें।' },
   synthetic: { en: 'SYNTHETIC DATA', mr: 'कृत्रिम डेटा', hi: 'कृत्रिम डेटा' },
   signInAsOther: { en: 'Sign in as someone else', mr: 'दुसऱ्या खात्याने साइन इन करा', hi: 'किसी अन्य खाते से साइन इन करें' },
+  panelOffice: { en: "Office of the Deputy Municipal Commissioner · Zone II", mr: "उपायुक्त कार्यालय · परिमंडळ २", hi: "उपायुक्त कार्यालय · ज़ोन 2" },
+  panelTitle: { en: "One desk for every appointment, visitor and commitment.", mr: "प्रत्येक भेट, अभ्यागत आणि कामासाठी एकच ठिकाण.", hi: "हर मुलाकात, आगंतुक और काम के लिए एक ही जगह।" },
+  panelBody: { en: "A single calendar and visitor queue, a record of every instruction until it is done and verified, and a one-minute daily briefing. People approve everything.", mr: "एकच दिनदर्शिका आणि अभ्यागतांची रांग, प्रत्येक सूचना पूर्ण होऊन तपासली जाईपर्यंत तिची नोंद, आणि एका मिनिटाचा दैनिक आढावा. प्रत्येक निर्णय अधिकारीच घेतात.", hi: "एक ही कैलेंडर और आगंतुकों की कतार, हर निर्देश के पूरा होने और जाँचे जाने तक उसका रिकॉर्ड, और एक मिनट का दैनिक सारांश। हर निर्णय अधिकारी ही लेते हैं।" },
+  panelCalendar: { en: "Calendar and queue", mr: "दिनदर्शिका आणि रांग", hi: "कैलेंडर और कतार" },
+  panelCalendarSub: { en: "Requests, walk-ins, tokens, waiting times", mr: "विनंत्या, थेट भेटी, टोकन, प्रतीक्षा वेळ", hi: "अनुरोध, सीधी मुलाकातें, टोकन, प्रतीक्षा समय" },
+  panelLedger: { en: "Cases until closed", mr: "पूर्ण होईपर्यंत प्रकरणे", hi: "पूरा होने तक मामले" },
+  panelLedgerSub: { en: "Officer, due date, evidence, decision", mr: "अधिकारी, अंतिम तारीख, पुरावे, निर्णय", hi: "अधिकारी, नियत तारीख, साक्ष्य, निर्णय" },
+  panelPeace: { en: "Fewer interruptions", mr: "कमी व्यत्यय", hi: "कम व्यवधान" },
+  panelPeaceSub: { en: "Only urgent matters interrupt the officer", mr: "फक्त तातडीच्या बाबीच अधिकाऱ्यांपर्यंत लगेच पोहोचतात", hi: "केवल ज़रूरी बातें ही अधिकारी तक तुरंत पहुँचती हैं" },
+  panelAudit: { en: "Every action recorded", mr: "प्रत्येक कृतीची नोंद", hi: "हर कार्रवाई का रिकॉर्ड" },
+  panelAuditSub: { en: "Who did what and when", mr: "कोणी, काय आणि कधी केले", hi: "किसने, क्या और कब किया" },
+  panelFoot: { en: "Demonstration with synthetic data only. Works on the office network, without internet.", mr: "फक्त कृत्रिम डेटासह प्रात्यक्षिक. कार्यालयाच्या नेटवर्कवर, इंटरनेटशिवाय चालते.", hi: "केवल कृत्रिम डेटा के साथ प्रदर्शन। कार्यालय के नेटवर्क पर, इंटरनेट के बिना चलता है।" },
 } as const;
 
 export type SignInKey = keyof typeof dict;

@@ -36,7 +36,7 @@ const dict = {
   dueToday: { en: 'Due today', mr: 'आज देय', hi: 'आज देय' },
   oneAlert: { en: 'One alert', mr: 'एक सूचना', hi: 'एक अलर्ट' },
   nothingNeedsYou: { en: 'Nothing needs you right now', mr: 'सध्या आपली गरज नाही', hi: 'अभी आपकी ज़रूरत नहीं' },
-  syntheticBanner: { en: 'SYNTHETIC DATA · NOT FOR REAL RECORDS UNTIL GATE 0', mr: 'कृत्रिम डेटा · गेट 0 पर्यंत खऱ्या नोंदी नाहीत', hi: 'कृत्रिम डेटा · गेट 0 तक वास्तविक रिकॉर्ड नहीं' },
+  syntheticBanner: { en: 'DEMONSTRATION · SYNTHETIC DATA ONLY', mr: 'प्रात्यक्षिक · फक्त कृत्रिम डेटा', hi: 'प्रदर्शन · केवल कृत्रिम डेटा' },
   register: { en: 'Register and issue token', mr: 'नोंदणी करा व टोकन द्या', hi: 'पंजीकरण करें और टोकन दें' },
   name: { en: 'Name', mr: 'नाव', hi: 'नाम' },
   mobile: { en: 'Mobile', mr: 'मोबाईल', hi: 'मोबाइल' },
@@ -90,6 +90,7 @@ const dict = {
 
   // ── Today ──
   nextAppointment: { en: 'Next appointment', mr: 'पुढची भेट', hi: 'अगली मुलाकात' },
+  tomorrow: { en: 'Tomorrow', mr: 'उद्या', hi: 'कल' },
   noAppointment: { en: 'No more appointments today', mr: 'आज आणखी भेटी नाहीत', hi: 'आज और मुलाकातें नहीं हैं' },
   openBrief: { en: 'Open brief', mr: 'टिपण उघडा', hi: 'ब्रीफ खोलें' },
   decisionsWaiting: { en: 'Decisions waiting', mr: 'प्रलंबित निर्णय', hi: 'लंबित निर्णय' },
