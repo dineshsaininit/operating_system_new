@@ -39,6 +39,10 @@ const dict = {
   // ── City scene ──
   sceneLabel: { en: 'A model of Mumbai’s bay at {period}: the sea link with a red bus crossing, the skyline, a boat and the promenade lamps.', mr: '{period} मुंबईच्या खाडीचे प्रतिरूप: सागरी सेतूवरून जाणारी लाल बस, इमारती, एक होडी आणि किनाऱ्यावरचे दिवे.', hi: '{period} मुंबई की खाड़ी का मॉडल: समुद्री पुल पर चलती लाल बस, इमारतें, एक नाव और तट के दीपक।' },
   sceneRain: { en: 'It is raining.', mr: 'पाऊस पडत आहे.', hi: 'बारिश हो रही है।' },
+  skyClear: { en: 'Clear the sky', mr: 'आकाश मोकळे करा', hi: 'आसमान साफ़ करें' },
+  skyRainBack: { en: 'Bring back the rain', mr: 'पाऊस परत आणा', hi: 'बारिश वापस लाएँ' },
+  skyBrighten: { en: 'Brighten the sky', mr: 'आकाश उजळवा', hi: 'आसमान रोशन करें' },
+  skyDarkBack: { en: 'Back to the evening', mr: 'पुन्हा संध्याकाळ', hi: 'फिर से शाम' },
   'period.dawn': { en: 'dawn', mr: 'पहाटेचे', hi: 'भोर में' },
   'period.day': { en: 'daytime', mr: 'दिवसाचे', hi: 'दिन में' },
   'period.evening': { en: 'evening', mr: 'संध्याकाळचे', hi: 'शाम को' },

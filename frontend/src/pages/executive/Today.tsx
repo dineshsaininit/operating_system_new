@@ -22,7 +22,7 @@ import type { TodayDecision, TodaySummary } from '@/shared/officeTypes';
 import { DemoNote, ErrorBlock, LastUpdated, LoadingBlock, PageTitle, fmtClock, fmtWhen, tapSecondary, useT } from '@/components/officer';
 import { OfficeFile } from '@/components/OfficeFile';
 import { ClayIcon, type ClayIconName } from '@/components/ClayIcon';
-import { kolkataHour } from '@/components/CityScene';
+import { kolkataHour } from '@/lib/kolkata';
 import { cn } from '@/lib/utils';
 
 const h2 = 'text-2xl font-bold text-ink';

@@ -13,7 +13,9 @@ import type { CityNotice, NoticeSeverity } from '@/shared/officeTypes';
 import type { StringKey } from '@/i18n/strings';
 import { tFront, type FrontKey } from '@/i18n/frontStrings';
 import { tSignIn } from '@/i18n/signInStrings';
-import { CityScene, rainWarningIn, sceneIsDark, sceneSky, useKolkataPeriod } from '@/components/CityScene';
+import { CityScene, sceneIsDark, sceneSky } from '@/components/CityScene';
+import { SkyToggle } from '@/components/Sky';
+import { useSky } from '@/services/sky';
 import { ClayIcon } from '@/components/ClayIcon';
 import { LoadingBlock, fmtWhen } from '@/components/officer';
 import { SyntheticStrip } from '@/components/layout/AppShell';
@@ -29,9 +31,9 @@ const useNotices = () => useApi(() => officeApi.notices.list(), []);
 export default function Front() {
   const { lang } = useApp();
   const ft = (k: FrontKey) => tFront(k, lang);
-  const period = useKolkataPeriod();
+  const sky = useSky();
+  const { period, rain } = sky;
   const notices = useNotices();
-  const rain = rainWarningIn(notices.data?.notices);
   const dark = sceneIsDark(period);
 
   return (
@@ -39,7 +41,7 @@ export default function Front() {
       <SyntheticStrip />
       <PublicHeader wide />
       <main id="main" className="flex-1">
-        <section aria-labelledby="front-title" className="relative overflow-hidden" style={{ background: sceneSky(period, rain) }}>
+        <section aria-labelledby="front-title" className="sky-fade relative overflow-hidden" style={{ backgroundColor: sceneSky(period, rain) }}>
           {/* The headline overlaps only the empty sky at the top of the scene. */}
           <div className="relative z-10 mx-auto max-w-6xl px-4 pt-9 sm:px-6 sm:pt-14" style={{ marginBottom: `calc(${SCENE_H} * -0.34)` }}>
             <h1 id="front-title" className={cn('max-w-[22ch] text-balance text-[2.15rem] font-bold leading-[1.06] sm:text-5xl lg:text-[3.5rem]', dark ? 'text-[#FFF8EC]' : 'text-[#14223D]')}>
@@ -48,6 +50,9 @@ export default function Front() {
             <p className={cn('mt-4 max-w-[36rem] text-lg leading-relaxed', dark ? 'text-[#EAE2D3]' : 'text-[#2A3550]')}>{ft('heroBody')}</p>
           </div>
           <CityScene period={period} rain={rain} className="w-full" style={{ height: SCENE_H }} />
+          <div className="absolute inset-x-0 bottom-16 z-10 mx-auto flex max-w-6xl justify-end px-4 sm:bottom-36 sm:px-6">
+            <SkyToggle sky={sky} big />
+          </div>
         </section>
 
         <Doors />

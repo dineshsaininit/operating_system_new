@@ -221,6 +221,48 @@ button:not(:disabled):active { transform: scale(.97); }
 @keyframes city-roll { from { transform: translateX(0); } to { transform: translateX(-36px); } }
 .city-rain { animation: city-rain .9s linear infinite; }
 @keyframes city-rain { from { transform: translate(0, -90px); } to { transform: translate(-18px, 0); } }
+
+/* Sky: every colour in the scene fades when the rain clears */
+@property --sky-a { syntax: '<color>'; inherits: true; initial-value: #B9D0E1; }
+@property --sky-b { syntax: '<color>'; inherits: true; initial-value: #F1EBDF; }
+.city-scene :is(path, rect, circle, line, stop, g) { transition: fill 1.2s ease, stroke 1.2s ease, stop-color 1.2s ease, opacity 1.2s ease; }
+.sky-fade { transition: background-color 1.2s ease; }
+.sky-band {
+  background: linear-gradient(180deg, var(--sky-a), var(--sky-b));
+  transition: --sky-a 1.2s ease, --sky-b 1.2s ease;
+  box-shadow: inset 2px 2px 1px rgb(255 255 255 / .4), inset -1px -3px 6px rgb(40 40 60 / .1), 0 14px 28px -18px rgb(var(--clay-shadow) / .55), 0 2px 5px rgb(var(--clay-shadow) / .1);
+}
+.sky-dark.sky-band { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .14), 0 14px 28px -16px rgb(10 16 36 / .7); }
+/* Words on the sky: stronger greys and reds than on paper, so they stay above 4.5:1 */
+.sky-light { --ink: 20 34 61; --muted: 38 49 76; --danger: 127 29 29; --warn: 104 52 0; }
+.sky-dark { --ink: 255 248 236; --muted: 228 221 208; --danger: 255 210 210; --warn: 250 212 140; --primary: 205 222 250; }
+.sky-light .badge { background: rgb(255 252 246 / .92); }
+.sky-dark .badge { background: rgb(18 29 52 / .85); }
+/* Paper card on the sky (kiosk): always the light tokens */
+.kiosk-paper { --ink: 20 34 61; --muted: 78 82 96; --line: 224 214 196; --surface-2: 248 243 233; --primary: 27 58 107; --danger: 185 28 28; --ok: 38 104 76; color: rgb(var(--ink)); background: linear-gradient(180deg, #FFFCF6, #F8F3E9); box-shadow: 0 18px 36px -18px rgb(10 16 36 / .6); }
+/* Very large text on a phone: buttons in the band wrap instead of widening the page */
+@media (max-width: 767px) { .sky-words button, .sky-words a { max-width: 100%; height: auto; min-height: 2.25rem; white-space: normal; } .sky-words > *, .sky-words > * > * { min-width: 0; max-width: 100%; } }
+.sky-words { padding: 1rem 1.1rem .5rem; }
+.sky-scene { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; overflow: hidden; border-radius: 0 0 1.5rem 1.5rem; pointer-events: none; }
+.sky-band { padding-bottom: max(104px, 5.5rem); }
+.sky-toggle { min-height: 2.75rem; padding-inline: .9rem; gap: .4rem; font-size: .9rem; border-radius: 999px; }
+@media (min-width: 768px) {
+  .sky-band { padding-bottom: 0; min-height: 9.5rem; display: flex; align-items: center; }
+  .sky-words { padding: 1.4rem 1.6rem; width: 56%; }
+  .sky-toggle { min-height: 3rem; padding-inline: 1.1rem; font-size: 1rem; }
+  .sky-scene { left: 48%; top: 0; height: auto; border-radius: 0 1.5rem 1.5rem 0; max-height: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
+}
+@media print { .sky-band { background: none; box-shadow: none; padding-bottom: 0; } .sky-scene { display: none; } }
+
+/* Sign-in: the two sides change places when the sky is cleared */
+@media (min-width: 1024px) {
+  .signin { overflow-x: clip; }
+  .signin-scene, .signin-form { transition: transform .9s cubic-bezier(.65, 0, .25, 1), background-color 1.2s ease; }
+  .signin-swapped .signin-scene { transform: translateX(90.909%); }
+  .signin-swapped .signin-form { transform: translateX(-110%); }
+}
+
 @media (prefers-reduced-motion: reduce) { .city-bus, .city-boat, .city-roll, .city-rain { animation: none !important; } }
 
 /* Accessibility: honour reduced motion everywhere */

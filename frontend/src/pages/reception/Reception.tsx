@@ -1,3 +1,6 @@
+import { CityScene, sceneIsDark, sceneSky } from '@/components/CityScene';
+import { SkyToggle } from '@/components/Sky';
+import { useSky } from '@/services/sky';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Ticket, CheckCircle2, CornerUpRight, PhoneCall, WifiOff, Wifi, UserCheck, Info, Volume2, ArrowLeft, Building2, Droplets, Construction, Trash2, HeartPulse, Receipt, TreePine, HelpCircle } from 'lucide-react';
@@ -135,55 +138,61 @@ export function Kiosk() {
     const u = new SpeechSynthesisUtterance(lang === 'mr' ? mr : en); u.lang = SPEECH_LANG[lang]; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
   };
   const L = (en: string, mr: string) => (lang === 'mr' ? mr : en);
+  const sky = useSky();
+  const dark = sceneIsDark(sky.period);
 
   return (
-    <div className="flex min-h-full flex-col bg-gradient-to-br from-navy-900 to-navy-700 text-white">
-      <div className="flex items-center justify-between px-8 py-5">
-        <Link to="/reception" className="flex items-center gap-2 text-sm text-blue-200 hover:text-white"><ArrowLeft className="h-4 w-4" />Exit kiosk (staff)</Link>
-        <p className="text-sm font-semibold text-blue-100">{L('Office of the Deputy Municipal Commissioner', 'उपायुक्त कार्यालय')}</p>
-        <div className="flex gap-1 rounded-xl bg-white/10 p-1">{(['mr', 'en'] as const).map((l) => <button key={l} onClick={() => setLang(l)} className={cn('rounded-lg px-4 py-2 text-lg font-semibold', lang === l ? 'bg-white text-navy-800' : 'text-white')}>{l === 'mr' ? 'मराठी' : 'English'}</button>)}</div>
+    <div className={cn('sky-fade relative flex min-h-full flex-col text-ink', dark ? 'sky-dark' : 'sky-light')} style={{ backgroundColor: sceneSky(sky.period, sky.rain) }}>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
+        <Link to="/reception" className="flex items-center gap-2 text-sm text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" />Exit kiosk (staff)</Link>
+        <p className="text-sm font-semibold">{L('Office of the Deputy Municipal Commissioner', 'उपायुक्त कार्यालय')}</p>
+        <div className="flex gap-1 rounded-xl bg-[#FFFCF6] p-1">{(['mr', 'en'] as const).map((l) => <button key={l} onClick={() => setLang(l)} className={cn('rounded-lg px-4 py-2 text-lg font-semibold', lang === l ? 'bg-[#1B3A6B] text-[#FFFCF6]' : 'text-[#14223D]')}>{l === 'mr' ? 'मराठी' : 'English'}</button>)}</div>
       </div>
-      <div className="flex flex-1 flex-col items-center justify-center px-6 pb-12">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 pb-8 sm:px-6">
         {step === 'cat' && (
           <div className="w-full max-w-5xl animate-fade-in text-center">
-            <h1 className="text-4xl font-extrabold sm:text-5xl">{L('Welcome. What is your visit about?', 'स्वागत आहे. आपल्या भेटीचा विषय कोणता?')}</h1>
-            <button onClick={() => say('Please choose the subject of your visit', 'कृपया आपल्या भेटीचा विषय निवडा')} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-blue-100"><Volume2 className="h-5 w-5" />{L('Hear instructions', 'सूचना ऐका')}</button>
+            <h1 className="pt-3 text-4xl font-extrabold !leading-[1.3] sm:text-5xl">{L('Welcome. What is your visit about?', 'स्वागत आहे. आपल्या भेटीचा विषय कोणता?')}</h1>
+            <button onClick={() => say('Please choose the subject of your visit', 'कृपया आपल्या भेटीचा विषय निवडा')} className="clay-btn clay-btn-paper mt-5"><Volume2 className="h-5 w-5" />{L('Hear instructions', 'सूचना ऐका')}</button>
             <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
               {KIOSK_CATS.map((k) => (
-                <button key={k.c} onClick={() => { setCat(k.c); setStep('details'); say('Please enter your name', 'कृपया आपले नाव लिहा'); }} className="flex flex-col items-center gap-3 rounded-3xl border-2 border-white/15 bg-white/[0.06] p-8 transition hover:border-white/60 hover:bg-white/10 focus:ring-4 focus:ring-white/40">
-                  <k.i className="h-12 w-12 text-blue-200" /><span className="text-xl font-bold">{lang === 'mr' ? k.mr : k.c}</span>
+                <button key={k.c} onClick={() => { setCat(k.c); setStep('details'); say('Please enter your name', 'कृपया आपले नाव लिहा'); }} className="clay-btn clay-btn-paper !rounded-3xl !px-3 !py-7 flex-col !gap-3 focus:ring-4 focus:ring-white/60">
+                  <k.i className="h-12 w-12 text-[#26684C]" /><span className="text-xl font-bold">{lang === 'mr' ? k.mr : k.c}</span>
                 </button>
               ))}
             </div>
           </div>
         )}
         {step === 'details' && (
-          <div className="w-full max-w-xl animate-fade-in">
-            <h2 className="text-center text-4xl font-extrabold">{L('Your details', 'आपली माहिती')}</h2>
+          <div className="kiosk-paper w-full max-w-xl animate-fade-in rounded-[1.75rem] p-5 sm:p-8">
+            <h2 className="text-center text-4xl font-extrabold !leading-[1.3]">{L('Your details', 'आपली माहिती')}</h2>
             <div className="mt-8 space-y-5">
-              <label className="block"><span className="text-lg font-semibold text-blue-100">{L('Name', 'नाव')}</span><input value={name} onChange={(e) => setName(e.target.value)} className="mt-2 h-16 w-full rounded-2xl border-2 border-white/20 bg-white/10 px-5 text-2xl text-white outline-none focus:border-white" autoFocus /></label>
-              <label className="block"><span className="text-lg font-semibold text-blue-100">{L('Mobile (optional, for SMS updates)', 'मोबाईल (ऐच्छिक)')}</span><input value={mobile} inputMode="numeric" onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} className="mt-2 h-16 w-full rounded-2xl border-2 border-white/20 bg-white/10 px-5 text-2xl tracking-widest text-white outline-none focus:border-white" /></label>
-              <p className="rounded-2xl bg-white/10 p-4 text-base text-blue-100">{L('By continuing you confirm you have read the privacy notice v1.2 displayed beside this kiosk.', 'पुढे जाऊन आपण कियॉस्कजवळील गोपनीयता सूचना v1.2 वाचल्याचे मान्य करता.')}</p>
-              {err && <p className="text-center text-lg font-semibold text-red-300">{L('Please see reception', 'कृपया स्वागत कक्षाशी संपर्क साधा')} — {err}</p>}
+              <label className="block"><span className="text-lg font-semibold">{L('Name', 'नाव')}</span><input value={name} onChange={(e) => setName(e.target.value)} className="mt-2 h-16 w-full rounded-2xl border-2 border-line bg-white px-5 text-2xl text-ink outline-none focus:border-primary" autoFocus /></label>
+              <label className="block"><span className="text-lg font-semibold">{L('Mobile (optional, for SMS updates)', 'मोबाईल (ऐच्छिक)')}</span><input value={mobile} inputMode="numeric" onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} className="mt-2 h-16 w-full rounded-2xl border-2 border-line bg-white px-5 text-2xl tracking-widest text-ink outline-none focus:border-primary" /></label>
+              <p className="rounded-2xl bg-surface-2 p-4 text-base text-muted">{L('By continuing you confirm you have read the privacy notice v1.2 displayed beside this kiosk.', 'पुढे जाऊन आपण कियॉस्कजवळील गोपनीयता सूचना v1.2 वाचल्याचे मान्य करता.')}</p>
+              {err && <p className="text-center text-lg font-semibold text-danger">{L('Please see reception', 'कृपया स्वागत कक्षाशी संपर्क साधा')} — {err}</p>}
               <div className="flex gap-3">
-                <button onClick={() => setStep('cat')} className="h-16 flex-1 rounded-2xl border-2 border-white/20 text-xl font-bold">{L('Back', 'मागे')}</button>
+                <button onClick={() => setStep('cat')} className="clay-btn clay-btn-paper h-16 flex-1 !text-xl">{L('Back', 'मागे')}</button>
                 <button disabled={!name.trim()} onClick={async () => {
                   try { const t = await api.queue.register({ name, mobile, category: cat, ward: '—', purpose: '', noticeRead: true, kiosk: true }); setToken(t); setStep('done'); say(`Your token is ${t.token}`, `आपला टोकन क्रमांक ${t.token}`); setTimeout(() => { setStep('cat'); setName(''); setMobile(''); setToken(null); }, 15000); }
                   catch (e) { setErr((e as Error).message); }
-                }} className="h-16 flex-[2] rounded-2xl bg-white text-xl font-bold text-navy-800 disabled:opacity-40">{L('Get token', 'टोकन मिळवा')}</button>
+                }} className="clay-btn clay-btn-green h-16 flex-[2] !text-xl">{L('Get token', 'टोकन मिळवा')}</button>
               </div>
             </div>
           </div>
         )}
         {step === 'done' && token && (
-          <div className="animate-fade-in text-center">
-            <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-300" />
-            <p className="mt-4 text-2xl text-blue-100">{L('Your token', 'आपला टोकन')}</p>
-            <p className="font-mono text-[120px] font-extrabold leading-none">{token.token}</p>
+          <div className="kiosk-paper animate-fade-in rounded-[1.75rem] p-8 text-center sm:px-14">
+            <CheckCircle2 className="mx-auto h-16 w-16 text-ok" />
+            <p className="mt-4 text-2xl text-muted">{L('Your token', 'आपला टोकन')}</p>
+            <p className="font-mono text-[88px] sm:text-[120px] font-extrabold leading-none">{token.token}</p>
             <p className="mt-4 text-2xl">{L('Estimated wait', 'अंदाजे प्रतीक्षा')} {token.waitMin[0]}–{token.waitMin[1]} {L('min', 'मिनिटे')}</p>
-            <p className="mt-2 text-lg text-blue-200">{L('Please take a seat. Your token will be called.', 'कृपया बसा. आपला टोकन पुकारला जाईल.')}</p>
+            <p className="mt-2 text-lg text-muted">{L('Please take a seat. Your token will be called.', 'कृपया बसा. आपला टोकन पुकारला जाईल.')}</p>
           </div>
         )}
+      </div>
+      <div className="relative h-44 flex-none sm:h-56">
+        <CityScene period={sky.period} rain={sky.rain} band className="h-full w-full" />
+        <SkyToggle sky={sky} lang={lang} className="absolute bottom-4 right-4" />
       </div>
     </div>
   );

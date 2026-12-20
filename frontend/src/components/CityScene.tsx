@@ -1,39 +1,13 @@
 /**
  * A small clay model of Mumbai's bay: sea link, skyline, bay water, promenade lamps, trees, one red bus, one boat.
- * One SVG, light from the top left. It follows the time in Asia/Kolkata and rains gently while a live severe
- * warning mentions rain. All motion stops under prefers-reduced-motion (see index.css).
+ * One SVG, light from the top left. The caller gives the hour and the rain (services/sky.ts).
+ * Colours fade into each other when the sky changes. `band` draws only the bridge, skyline and water, for page headers. All motion stops under prefers-reduced-motion (see index.css).
  */
-import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
+import { useId, useMemo, type CSSProperties } from 'react';
 import { useApp } from '@/store/AppContext';
 import { tFront } from '@/i18n/frontStrings';
-import { isLive } from '@/shared/cityNotices';
-import type { CityNotice } from '@/shared/officeTypes';
+import type { Period } from '@/lib/kolkata';
 import { cn } from '@/lib/utils';
-
-export type Period = 'dawn' | 'day' | 'evening' | 'night';
-
-export const kolkataHour = (d = new Date()) =>
-  Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23' }).format(d)) % 24;
-export const periodOf = (h: number): Period => (h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'evening' : 'night');
-
-/** Current period in Mumbai, rechecked every minute. */
-export function useKolkataPeriod(): Period {
-  const [p, setP] = useState(() => periodOf(kolkataHour()));
-  useEffect(() => {
-    const i = window.setInterval(() => setP(periodOf(kolkataHour())), 60_000);
-    return () => window.clearInterval(i);
-  }, []);
-  return p;
-}
-
-/** Rain only for a live, unexpired severe warning whose English text mentions rain. */
-export function rainWarningIn(notices: CityNotice[] | undefined, now = new Date()): boolean {
-  return (notices ?? []).some((n) => {
-    if (n.kind !== 'warning' || n.severity !== 'severe' || !isLive(n, now)) return false;
-    const en = n.sourceLanguage === 'en' ? n : n.translations.find((x) => x.lang === 'en');
-    return !!en && /\brain/i.test(`${en.title} ${en.summary}`);
-  });
-}
 
 interface Palette {
   sky: [string, string, string]; far: string; mid: [string, string]; near: [string, string];
@@ -77,6 +51,8 @@ const mix = (a: string, b: string, t: number) => {
 const skyOf = (p: Period, rain: boolean) => (rain ? PAL[p].sky.map((c) => mix(c, p === 'night' ? '#0A1226' : '#6A778C', p === 'night' ? 0.25 : 0.3)) : PAL[p].sky);
 /** Top sky colour, so the page area above the scene continues the same sky. */
 export const sceneSky = (p: Period, rain = false) => skyOf(p, rain)[0];
+/** Two sky colours for a page header, calm enough to read words on. */
+export const sceneSkyStops = (p: Period, rain = false) => { const [a, b, c] = skyOf(p, rain); return PAL[p].dark ? [a, b] : [a, c]; };
 export const sceneIsDark = (p: Period) => PAL[p].dark;
 
 // Skyline: [x, width, height]. Bases sit behind the water line.
@@ -113,12 +89,13 @@ const onCurve = (t: number) => [
   (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t ** 2 * P2[1],
 ];
 
-export function CityScene({ period, rain, className, style }: { period: Period; rain: boolean; className?: string; style?: CSSProperties }) {
+export function CityScene({ period, rain, band, className, style }: { period: Period; rain: boolean; band?: boolean; className?: string; style?: CSSProperties }) {
   const { lang } = useApp();
   const id = useId().replace(/:/g, '');
   const p = PAL[period];
   const sky = skyOf(period, rain);
   const u = (n: string) => `${id}-${n}`;
+  const sunOn = rain || p.dark ? 0 : period === 'dawn' ? 0.75 : 1;
   const label = `${tFront('sceneLabel', lang, { period: tFront(`period.${period}`, lang) })}${rain ? ` ${tFront('sceneRain', lang)}` : ''}`;
 
   const windows = useMemo(() => {
@@ -134,8 +111,9 @@ export function CityScene({ period, rain, className, style }: { period: Period; 
   const trees = [0.07, 0.115, 0.885, 0.93].map(onCurve);
 
   return (
-    <svg viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice" role="img" aria-label={label}
-      className={cn('block select-none', className)} style={style} focusable="false">
+    <svg viewBox={band ? '760 226 680 252' : '0 0 1440 640'} preserveAspectRatio={band ? 'xMaxYMax meet' : 'xMidYMax slice'}
+      role={band ? undefined : 'img'} aria-label={band ? undefined : label} aria-hidden={band}
+      className={cn('city-scene block select-none', className)} style={style} focusable="false">
       <defs>
         <linearGradient id={u('sky')} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="640">
           <stop offset="0" stopColor={sky[0]} /><stop offset=".45" stopColor={sky[1]} /><stop offset=".69" stopColor={sky[2]} />
@@ -153,6 +131,8 @@ export function CityScene({ period, rain, className, style }: { period: Period; 
           </linearGradient>
         ))}
         <radialGradient id={u('glow')}><stop offset="0" stopColor={p.lamp} stopOpacity=".75" /><stop offset="1" stopColor={p.lamp} stopOpacity="0" /></radialGradient>
+        <radialGradient id={u('sunglow')}><stop offset="0" stopColor="#FFE7B0" stopOpacity=".95" /><stop offset=".35" stopColor="#FFE9BC" stopOpacity=".45" /><stop offset="1" stopColor="#FFF1D2" stopOpacity="0" /></radialGradient>
+        <radialGradient id={u('sun')} cx=".36" cy=".3" r=".8"><stop offset="0" stopColor="#FFF3C9" /><stop offset=".55" stopColor="#FBD274" /><stop offset="1" stopColor="#EDB04A" /></radialGradient>
         <filter id={u('soft')} x="-10%" y="-20%" width="130%" height="160%">
           <feDropShadow dx="3" dy="5" stdDeviation="4" floodColor={p.shadow} floodOpacity={p.dark ? 0.35 : 0.16} />
         </filter>
@@ -165,9 +145,13 @@ export function CityScene({ period, rain, className, style }: { period: Period; 
       </defs>
 
       {/* Sky and light */}
-      <rect x="-100" y="-100" width="1640" height="760" fill={`url(#${u('sky')})`} />
-      {period === 'night' && (
-        <g fill="#F7EEDC">
+      {!band && <rect x="-100" y="-100" width="1640" height="760" fill={`url(#${u('sky')})`} />}
+      <g opacity={sunOn}>
+        <circle cx="950" cy="300" r="190" fill={`url(#${u('sunglow')})`} />
+        <circle cx="950" cy="300" r="34" fill={`url(#${u('sun')})`} />
+      </g>
+      {!band && (
+        <g fill="#F7EEDC" opacity={period === 'night' ? 1 : 0}>
           {[[1010, 70], [1120, 120], [1210, 58], [1330, 150], [1390, 80], [940, 160], [1260, 210], [880, 96], [600, 60], [690, 140]].map(([x, y], i) => (
             <circle key={i} cx={x} cy={y} r={i % 3 ? 1.2 : 1.8} opacity={0.5 + (i % 3) * 0.15} />
           ))}
@@ -224,6 +208,7 @@ export function CityScene({ period, rain, className, style }: { period: Period; 
       </g>
 
       {/* Promenade with trees and a string of lamps */}
+      {!band && <>
       <g filter={`url(#${u('soft')})`}>
         <path d={`M${P0[0]} ${P0[1]}Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}L1460 660L-20 660Z`} fill={p.wall} />
         <path d={`M${P0[0]} ${P0[1] + 10}Q${P1[0]} ${P1[1] + 10} ${P2[0]} ${P2[1] + 10}L1460 660L-20 660Z`} fill={`url(#${u('prom')})`} />
@@ -239,13 +224,15 @@ export function CityScene({ period, rain, className, style }: { period: Period; 
       ))}
       {lamps.map(([x, y], i) => (
         <g key={i}>
-          {p.lampsOn && <circle cx={x} cy={y - 22} r="11" fill={`url(#${u('glow')})`} />}
+          <circle cx={x} cy={y - 22} r="11" fill={`url(#${u('glow')})`} opacity={p.lampsOn ? 1 : 0} />
           <line x1={x} y1={y + 2} x2={x} y2={y - 20} stroke={p.dark ? '#C9D1E0' : '#55607A'} strokeOpacity=".8" strokeWidth="1.6" strokeLinecap="round" />
           <circle cx={x} cy={y - 22} r="2.8" fill={p.lampsOn ? '#FFE4A6' : p.lamp} stroke={p.lampsOn ? 'none' : '#8C7F69'} strokeWidth=".6" />
         </g>
       ))}
 
-      {rain && <g mask={`url(#${u('rainmask')})`}><g className="city-rain"><rect x="-100" y="-90" width="1640" height="780" fill={`url(#${u('rain')})`} /></g></g>}
+      </>}
+
+      <g opacity={rain ? 1 : 0} mask={band ? undefined : `url(#${u('rainmask')})`}><g className="city-rain"><rect x="-100" y="-90" width="1640" height="780" fill={`url(#${u('rain')})`} /></g></g>
     </svg>
   );
 }

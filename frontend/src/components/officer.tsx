@@ -7,6 +7,7 @@ import { AlertTriangle, Loader2, RefreshCw, WifiOff, Inbox, type LucideIcon } fr
 import { useApp } from '@/store/AppContext';
 import { fill, type StringKey } from '@/i18n/strings';
 import { USE_MOCK } from '@/services/http';
+import { SkyBand } from '@/components/Sky';
 import { cn } from '@/lib/utils';
 import type { Lang } from '@/types';
 
@@ -89,13 +90,11 @@ export function DemoNote() {
 /** Page title block: calm, large, no decoration. */
 export function PageTitle({ title, subtitle, right }: { title: ReactNode; subtitle?: ReactNode; right?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="break-words text-3xl font-bold leading-tight text-ink">{title}</h1>
-        {subtitle && <div className="mt-1 text-base text-muted">{subtitle}</div>}
-      </div>
-      {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
-    </div>
+    <SkyBand className="mb-5">
+      <h1 className="break-words text-3xl font-bold leading-tight text-ink">{title}</h1>
+      {subtitle && <div className="mt-1 text-base text-muted">{subtitle}</div>}
+      {right && <div className="mt-4 flex flex-wrap items-center gap-2">{right}</div>}
+    </SkyBand>
   );
 }
 

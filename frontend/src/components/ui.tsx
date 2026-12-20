@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useState, type ButtonHTMLAttributes, type InputH
 import { createPortal } from 'react-dom';
 import { Loader2, X, Inbox, ShieldAlert, Sparkles, Lock, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SkyBand } from '@/components/Sky';
 import type { Release } from '@/types';
 
 // ───────────────────────────── CountUp ─────────────────────────────
@@ -36,9 +37,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT: Record<BtnVariant, string> = {
-  primary: 'bg-primary text-on-primary shadow-[0_6px_14px_-8px_rgb(var(--clay-shadow)/0.6)] hover:brightness-110',
+  primary: 'bg-primary text-on-primary shadow-[inset_1px_1px_0_rgb(255_255_255/0.24),inset_0_-2px_0_rgb(0_0_0/0.16),0_6px_14px_-8px_rgb(var(--clay-shadow)/0.6)] hover:brightness-110',
   secondary: 'bg-surface-2 text-ink border border-line hover:bg-line/60',
-  outline: 'border border-primary/40 text-primary hover:bg-primary/10',
+  outline: 'bg-surface border border-primary/40 text-primary hover:bg-primary/10',
   ghost: 'text-muted hover:bg-surface-2 hover:text-ink',
   danger: 'bg-danger text-white shadow-sm hover:brightness-110',
   success: 'bg-ok text-white shadow-sm hover:brightness-110',
@@ -105,7 +106,7 @@ const TONES: Record<Tone, string> = {
 
 export function Badge({ tone = 'gray', children, className, dot, icon: Icon }: { tone?: Tone; children: ReactNode; className?: string; dot?: boolean; icon?: LucideIcon }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset', TONES[tone], className)}>
+    <span className={cn('badge inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset', TONES[tone], className)}>
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
       {Icon && <Icon className="h-3 w-3" />}
       {children}
@@ -298,7 +299,7 @@ export function StatCard({ label, value, icon: Icon, tone = 'blue', hint, onClic
         {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
         {trend}
       </div>
-      <div className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 sm:h-10 sm:w-10', ring[tone])}><Icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
+      <div className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br shadow-[inset_1px_1px_0_rgb(255_255_255/0.55),inset_0_-2px_0_rgb(0_0_0/0.07)] dark:shadow-none sm:h-10 sm:w-10', ring[tone])}><Icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
       <span className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full bg-current opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-[0.07]" />
     </Comp>
   );
@@ -308,17 +309,17 @@ export function StatCard({ label, value, icon: Icon, tone = 'blue', hint, onClic
 export function PageHeader({ title, subtitle, actions, release, env }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; screen?: string; release?: Release; env?: 'executive' | 'governance' | 'private' | 'platform' | 'public' }) {
   const envTone: Record<string, Tone> = { executive: 'blue', governance: 'green', private: 'purple', platform: 'gray', public: 'teal' };
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        <div className="mb-1.5 flex flex-wrap items-center gap-2">
+    <SkyBand>
+      {(env || release) && (
+        <div className="mb-2 flex flex-wrap items-center gap-2">
           {env && <Badge tone={envTone[env]} dot>{env === 'executive' ? 'Executive OS' : env === 'governance' ? 'Governance OS' : env === 'private' ? 'Private OS' : env === 'public' ? 'Public' : 'Platform'}</Badge>}
           {release && <ReleaseBadge release={release} />}
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[26px]">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+      )}
+      <h1 className="break-words text-3xl font-bold leading-tight text-ink">{title}</h1>
+      {subtitle && <p className="mt-1 text-base text-muted">{subtitle}</p>}
+      {actions && <div className="mt-4 flex flex-wrap items-center gap-2">{actions}</div>}
+    </SkyBand>
   );
 }
 
@@ -355,7 +356,7 @@ export function Progress({ value, max = 100, tone = 'blue', className }: { value
 
 export function Avatar({ name, className, tone }: { name: string; className?: string; tone?: string }) {
   const initials = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
-  const palette = ['from-blue-500 to-indigo-600', 'from-emerald-500 to-teal-600', 'from-orange-500 to-rose-500', 'from-purple-500 to-fuchsia-600', 'from-sky-500 to-cyan-600', 'from-amber-500 to-orange-600'];
+  const palette = ['from-[#2B4C82] to-[#1B3A6B]', 'from-[#3A8463] to-[#1F5A41]', 'from-[#93702E] to-[#6E5220]', 'from-[#4A6A8C] to-[#33506F]', 'from-[#A8564A] to-[#833A30]', 'from-[#5B6472] to-[#3F4856]'];
   const idx = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % palette.length;
   return <div className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-bold text-white', tone ?? palette[idx], className)}>{initials}</div>;
 }

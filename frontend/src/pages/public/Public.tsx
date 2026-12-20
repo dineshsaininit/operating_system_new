@@ -5,7 +5,7 @@ import { api } from '@/services/api';
 import { CATEGORIES, WARDS } from '@/data/mockDb';
 import { useApp } from '@/store/AppContext';
 import { useToast } from '@/store/ToastContext';
-import { Badge, Button, Card, Field, Input, Modal, Select, Textarea } from '@/components/ui';
+import { PageHeader, Badge, Button, Card, Field, Input, Modal, Select, Textarea } from '@/components/ui';
 import { REQUEST_META, QUEUE_META } from '@/components/domain';
 import { PublicShell } from '@/components/layout/PublicChrome';
 import { fmtDateTime } from '@/lib/utils';
@@ -52,9 +52,8 @@ export function PublicRequest() {
     <PublicShell>
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t('requestMeeting')}</h1>
-          <p className="mt-1 text-sm text-muted">Fields marked * are required. You will receive a one-time password (OTP) to confirm your mobile number.</p>
-          <Card className="mt-6 p-6">
+          <PageHeader title={t('requestMeeting')} subtitle="Fields marked * are required. You will receive a one-time password (OTP) to confirm your mobile number." />
+          <Card className="p-6">
             <form className="grid gap-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (validate()) { setOtp(''); setOtpOpen(true); } }} noValidate>
               <Field label={t('name')} required error={errors.name}><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Your name" autoComplete="name" /></Field>
               <Field label={`${t('mobile')} (OTP)`} required error={errors.mobile}><Input value={f.mobile} inputMode="numeric" onChange={(e) => setF({ ...f, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="10-digit mobile" autoComplete="tel" /></Field>
@@ -133,8 +132,7 @@ export function PublicStatus() {
     <PublicShell>
       <div className="mx-auto max-w-xl">
         <Link to="/public/request" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" />Request a meeting</Link>
-        <h1 className="text-3xl font-bold tracking-tight">Visitor status</h1>
-        <p className="mt-1 text-sm text-muted">Enter your request reference (e.g. AR-1042) or token (e.g. W-13). You see only your own record.</p>
+        <PageHeader title="Visitor status" subtitle="Enter your request reference (e.g. AR-1042) or token (e.g. W-13). You see only your own record." />
         <form className="mt-6 flex gap-2" onSubmit={(e) => { e.preventDefault(); check(); }}>
           <Input value={ref} onChange={(e) => setRef(e.target.value.toUpperCase())} placeholder="AR-1042 or W-13" className="h-12 font-mono text-lg" />
           <Button size="lg" icon={Search} loading={busy}>Check</Button>

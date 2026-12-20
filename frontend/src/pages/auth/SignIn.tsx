@@ -5,9 +5,9 @@ import { useApp } from '@/store/AppContext';
 import { ROLE_META } from '@/config/navigation';
 import { ACCOUNT_USERNAMES } from '@/config/accounts';
 import { cn } from '@/lib/utils';
-import { useApi } from '@/services/useApi';
-import { officeApi } from '@/services/officeApi';
-import { CityScene, rainWarningIn, sceneIsDark, sceneSky, useKolkataPeriod } from '@/components/CityScene';
+import { useSky } from '@/services/sky';
+import { SkyToggle } from '@/components/Sky';
+import { CityScene, sceneIsDark, sceneSky } from '@/components/CityScene';
 import { BrandMark } from '@/components/layout/PublicChrome';
 import { tFront } from '@/i18n/frontStrings';
 import { BackendStatusPill } from '@/components/BackendStatus';
@@ -38,10 +38,9 @@ export default function SignIn() {
   );
   const passwordRef = useRef<HTMLInputElement>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
-  const period = useKolkataPeriod();
+  const sky = useSky();
+  const { period, rain } = sky;
   const darkSky = sceneIsDark(period);
-  const { data: notices } = useApi(() => officeApi.notices.list(), []);
-  const rain = rainWarningIn(notices?.notices);
 
   useEffect(() => { if (session) nav(ROLE_META[session.user.role].home, { replace: true }); }, [session, nav]);
 
@@ -80,9 +79,10 @@ export default function SignIn() {
   const pick = (a: DemoAccount) => { setUsername(a.username); setError(''); passwordRef.current?.focus(); };
 
   return (
-    <div className="grid min-h-full lg:grid-cols-[1.1fr_1fr]">
+    <div className={cn('signin grid min-h-full lg:grid-cols-[1.1fr_1fr]', sky.cleared && 'signin-swapped')}>
+      {/* Clearing the sky swaps the sides on wide screens: form to the left, bright bay to the right. */}
       {/* City panel (wide screens only) */}
-      <div className="relative hidden overflow-hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col" style={{ background: sceneSky(period, rain) }}>
+      <div className="signin-scene sky-fade relative hidden overflow-hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col" style={{ backgroundColor: sceneSky(period, rain) }}>
         <div className={cn('relative z-10 flex-none p-10 xl:p-12', darkSky ? 'text-[#FFF8EC]' : 'text-[#14223D]')}>
           <Link to="/" className="inline-flex items-center gap-3 rounded-xl">
             <BrandMark />
@@ -95,10 +95,16 @@ export default function SignIn() {
           <p className="mt-4 max-w-lg text-base leading-relaxed opacity-90">{t('panelBody')}</p>
         </div>
         <CityScene period={period} rain={rain} className="-mt-24 min-h-0 w-full flex-1" />
+        <SkyToggle sky={sky} big className="absolute bottom-6 right-6 z-10" />
       </div>
 
       {/* Form panel */}
-      <div className="flex min-w-0 flex-col bg-surface">
+      <div className="signin-form flex min-w-0 flex-col bg-surface">
+        {/* Phones and tablets: a strip of the same bay above the form */}
+        <div className="sky-fade relative h-40 flex-none overflow-hidden sm:h-52 lg:hidden" style={{ backgroundColor: sceneSky(period, rain) }}>
+          <CityScene band period={period} rain={rain} className="h-full w-full" />
+          <SkyToggle sky={sky} className="absolute bottom-3 right-3" />
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 text-xs sm:px-6">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="whitespace-nowrap rounded-full bg-amber-400/15 px-2.5 py-1 font-bold text-amber-700 dark:text-amber-300">{t('synthetic')}</span>
