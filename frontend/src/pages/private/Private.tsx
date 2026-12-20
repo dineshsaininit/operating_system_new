@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { BizProvider, useBiz } from '@/components/business/context';
+import { ErrorBlock, LoadingBlock } from '@/components/officer';
+import { ui, errText, type UiKey } from '@/i18n/businessStrings';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { Fingerprint, Lock, ShieldCheck, LogOut, Wallet, CalendarClock, Plus, Upload, FolderLock, FileText, KeyRound, Loader2, Eye, Download, Info, CalendarHeart, Users, Receipt, FileCheck2, AlertTriangle, Moon, Sun } from 'lucide-react';
 import { useApi } from '@/services/useApi';
@@ -18,32 +21,72 @@ import type { Holding } from '@/types';
 
 /** The Private app is a separate environment: own identity, own keys, own store. It never reads official data. */
 export function PrivateShell() {
-  const { signOut, sky, setTheme } = useApp();
-  const nav = useNavigate();
   const [unlocked, setUnlocked] = useState(() => { try { return sessionStorage.getItem('aasiom.private.unlocked') === '1'; } catch { return false; } });
   if (!unlocked) return <PrivateUnlock onUnlock={() => { try { sessionStorage.setItem('aasiom.private.unlocked', '1'); } catch { /* ignore */ } setUnlocked(true); }} />;
+  return <BizProvider><PrivateFrame onLock={() => setUnlocked(false)} /></BizProvider>;
+}
+
+const BUSINESS_PATHS = ['/private/business', '/private/property', '/private/books'];
+const NAV_WORD: Partial<Record<string, UiKey>> = { 'p-business': 'businesses', 'p-property': 'property', 'p-books': 'books' };
+
+function PrivateFrame({ onLock }: { onLock: () => void }) {
+  const { signOut, sky, setTheme, session, lang } = useApp();
+  const { me, meError, reloadMe } = useBiz();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const header = useRef<HTMLElement>(null);
+  const role = session?.user.role;
+  const staff = role === 'ROLE-14';
+  const areas = new Set((me?.companies ?? []).flatMap((c) => c.areas));
+  // Staff see only the business pages /me opens for them. The owner sees every private page.
+  const items = PRIVATE_NAV.filter((i) => role && i.roles.includes(role) && (!staff || (i.areas ?? []).some((a) => areas.has(a))));
+
+  useEffect(() => {
+    const el = header.current;
+    if (!el) return;
+    const put = () => document.documentElement.style.setProperty('--priv-header', `${el.offsetHeight}px`);
+    put();
+    const ro = new ResizeObserver(put);
+    ro.observe(el);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--priv-header'); };
+  }, []);
+
+  // On a phone the menu is wider than the screen: bring the open page's tab into view.
+  useEffect(() => {
+    const on = header.current?.querySelector<HTMLElement>('nav [aria-current="page"]');
+    const bar = on?.parentElement;
+    if (on && bar) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+  }, [loc.pathname, items.length]);
+
+  const onStaffPage = BUSINESS_PATHS.some((p) => loc.pathname === p);
+  if (staff && me && !onStaffPage && items[0]) return <Navigate to={items[0].path} replace />;
+
   return (
     <div className="min-h-full bg-bg">
       <SyntheticStrip />
-      <header className="sticky top-0 z-20 bg-[#14223D] text-[#FFF8EC] shadow-lg">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <div className="flex items-center gap-2.5"><div className="grid h-9 w-9 place-items-center rounded-xl bg-white/15"><ShieldCheck className="h-5 w-5" /></div><div><p className="text-sm font-bold">Private Wealth & Life</p><p className="text-[10px] uppercase tracking-wider text-[#D5DAE4]">Separate app · own keys</p></div></div>
-          <div className="ml-auto flex items-center gap-1">
+      <header ref={header} className="sticky top-0 z-20 bg-[#14223D] text-[#FFF8EC] shadow-lg">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+          <div className="flex min-w-0 flex-1 basis-32 items-center gap-2.5"><div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15"><ShieldCheck className="h-5 w-5" /></div><div><p className="text-sm font-bold">Private Wealth & Life</p><p className="text-[10px] uppercase tracking-wider text-[#D5DAE4]">Separate app · own keys</p></div></div>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
             <BackendStatusPill variant="dark" className="mr-1 hidden sm:block" />
             <button onClick={() => setTheme(!sky.cleared ? 'light' : 'dark')} className="rounded-lg p-2 hover:bg-white/10" aria-label="Toggle theme">{!sky.cleared ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
-            <Button size="sm" variant="ghost" className="text-[#D5DAE4] hover:bg-white/10 hover:text-white" icon={Lock} onClick={() => { try { sessionStorage.removeItem('aasiom.private.unlocked'); } catch { /* ignore */ } setUnlocked(false); }}>Lock</Button>
+            <Button size="sm" variant="ghost" className="text-[#D5DAE4] hover:bg-white/10 hover:text-white" icon={Lock} onClick={() => { try { sessionStorage.removeItem('aasiom.private.unlocked'); } catch { /* ignore */ } onLock(); }}>Lock</Button>
             <Button size="sm" variant="ghost" className="text-[#D5DAE4] hover:bg-white/10 hover:text-white" icon={LogOut} onClick={async () => { try { sessionStorage.removeItem('aasiom.private.unlocked'); } catch { /* ignore */ } await signOut(); nav('/'); }}>Sign out</Button>
           </div>
         </div>
         <nav className="nav-scroll mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
-          {PRIVATE_NAV.map((i) => (
+          {items.map((i) => (
             <NavLink key={i.key} to={i.path} end={i.path === '/private'} className={({ isActive }) => cn('flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold', isActive ? 'bg-[#F6EFE1] text-[#14223D]' : 'text-[#D5DAE4] hover:bg-white/10')}>
-              <i.icon className="h-3.5 w-3.5" />{i.label}
+              <i.icon className="h-3.5 w-3.5" />{NAV_WORD[i.key] ? ui(NAV_WORD[i.key]!, lang) : i.label}
             </NavLink>
           ))}
         </nav>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6"><Outlet /></main>
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        {staff && !me ? (
+          meError ? <ErrorBlock error={new Error(errText(meError, lang))} onRetry={reloadMe} /> : <LoadingBlock />
+        ) : staff && !items.length ? <Card className="p-6 text-base">{ui('noAreas', lang)}</Card> : <Outlet />}
+      </main>
     </div>
   );
 }
@@ -78,10 +121,20 @@ function PrivateUnlock({ onUnlock }: { onUnlock: () => void }) {
 }
 
 const KIND_TONE = { Insurance: 'blue', EMI: 'amber', Declaration: 'purple', Tax: 'red', Health: 'green', Property: 'teal' } as const;
+const NeedsYou = lazy(() => import('./business/NeedsYou'));
 
 export function PrivateDashboard() {
   const { data, loading } = useApi(() => api.private.dashboard());
   if (loading || !data) return <Card><SkeletonList /></Card>;
+  return (
+    <>
+      <Suspense fallback={null}><NeedsYou /></Suspense>
+      <DueSoon data={data} />
+    </>
+  );
+}
+
+function DueSoon({ data }: { data: Awaited<ReturnType<typeof api.private.dashboard>> }) {
   const net = data.holdings.reduce((n, h) => n + h.value, 0);
   const debt = data.liabilities.reduce((n, l) => n + l.outstanding, 0);
   const dues = data.dues.slice().sort((a, b) => +new Date(a.due) - +new Date(b.due));
@@ -100,7 +153,7 @@ export function PrivateDashboard() {
           {dues.map((d) => (
             <div key={d.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
               <div className="grid h-12 w-12 place-items-center rounded-xl bg-surface-2 text-center ring-1 ring-line"><div><p className="text-sm font-bold leading-none">{new Date(d.due).getDate()}</p><p className="text-[10px] uppercase text-muted">{new Date(d.due).toLocaleDateString('en-IN', { month: 'short' })}</p></div></div>
-              <div className="min-w-0 flex-1"><p className="text-sm font-medium">{d.title}</p><p className="text-xs text-muted">in {-daysBetween(d.due)} days{d.amount ? ` · ${inr(d.amount)}` : ''}</p></div>
+              <div className="min-w-0 flex-1 break-words"><p className="text-sm font-medium">{d.title}</p><p className="text-xs text-muted">in {-daysBetween(d.due)} days{d.amount ? ` · ${inr(d.amount)}` : ''}</p></div>
               <Badge tone={KIND_TONE[d.kind]}>{d.kind}</Badge>{d.verifyRule && <Badge tone="amber">verify rule</Badge>}
             </div>
           ))}

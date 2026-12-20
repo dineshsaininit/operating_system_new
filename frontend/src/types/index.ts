@@ -18,7 +18,8 @@ export type RoleId =
   | 'ROLE-10' // Security Auditor
   | 'ROLE-11' // Personal Environment Owner (Private app)
   | 'ROLE-12' // Visitor (external)
-  | 'ROLE-13'; // Designated Family Member (deferred)
+  | 'ROLE-13' // Designated Family Member (deferred)
+  | 'ROLE-14'; // Private business staff (Private app, businesses only)
 
 export type Release = 'P0' | 'P1' | 'P2' | 'P3' | 'PT';
 export type Environment = 'executive' | 'governance' | 'private' | 'platform' | 'public';

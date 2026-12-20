@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { Router } from 'express';
 import type { ConfigState, CsrStage, DecisionEntry, OfficeDocument, RoleId, StatutoryItem, User } from '../../../frontend/src/types/index.js';
 import { audit, verifyChain } from '../audit.js';
-import { R, actorOf, allow, deny, roleOf } from '../auth.js';
+import { R, actorOf, allow, deny, isPrivateRole, roleOf } from '../auth.js';
 import { find, newTask, notify, recordApproval } from '../domain.js';
 import { fail, requireFields } from '../errors.js';
 import { db } from '../store.js';
@@ -190,11 +190,15 @@ office.post('/gov/inspections/:id/confirm', allow(...R.EXEC), (req, res) => {
 
 // ───────────── Platform administration (SCR-42–45, SCR-60) ─────────────
 const ADMIN: RoleId[] = ['ROLE-08'];
+/** U-13 to U-16 belong to the private businesses, even in an older store that does not hold them yet. */
+const FIRST_NEW_USER = 17;
 const AUDITORS: RoleId[] = ['ROLE-10', 'ROLE-08'];
 
-office.get('/admin/users', allow(...ADMIN), (_req, res) => { res.json(q().users); });
+// Private-app accounts are stored with the others for sign-in, but the official side never lists or changes them.
+const officialUsers = () => q().users.filter((u) => !isPrivateRole(u.role));
+office.get('/admin/users', allow(...ADMIN), (_req, res) => { res.json(officialUsers()); });
 office.patch('/admin/users/:id', allow(...ADMIN), (req, res) => {
-  const u = find(q().users, req.params.id, 'User');
+  const u = find(officialUsers(), req.params.id, 'User');
   const status = req.body?.status as User['status'];
   if (!['active', 'deactivated', 'pending'].includes(status)) fail(422, 'Invalid status', { status: 'active | deactivated | pending' });
   if (u.id === req.session!.user.id && status !== 'active') fail(409, 'You cannot deactivate your own account');
@@ -210,9 +214,10 @@ for (const verb of ['approve', 'reject'] as const) {
   office.post(`/admin/access-requests/:id/${verb}`, allow(...ADMIN), (req, res) => {
     const r = find(q().accessRequests, req.params.id, 'Access request');
     if (r.status !== 'pending') fail(409, `Already ${r.status}`);
+    if (verb === 'approve' && isPrivateRole(r.requestedRole)) fail(422, 'A private-app role cannot be granted from the office side');
     recordApproval(req, 'role.grant', r.id, verb === 'approve' ? 'approved' : 'rejected', { roles: ADMIN, delegable: false });
     r.status = verb === 'approve' ? 'approved' : 'rejected';
-    if (verb === 'approve') q().users.push({ id: nextSeq(q().users.map((u) => u.id), 'U', 1, 2), name: r.userName, post: r.scope, role: r.requestedRole, scope: r.scope, mfa: 'otp-app', devices: 0, lastSignIn: now(), status: 'pending' });
+    if (verb === 'approve') q().users.push({ id: nextSeq(q().users.map((u) => u.id), 'U', FIRST_NEW_USER, 2), name: r.userName, post: r.scope, role: r.requestedRole, scope: r.scope, mfa: 'otp-app', devices: 0, lastSignIn: now(), status: 'pending' });
     audit(actorOf(req), verb === 'approve' ? 'role.grant_approve' : 'role.grant_reject', `${r.userName} → ${r.requestedRole}`);
     res.status(204).end();
   });

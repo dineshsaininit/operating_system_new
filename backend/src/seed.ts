@@ -19,6 +19,17 @@ export const CATEGORIES = [
 ];
 export const WARDS = ['W1', 'W2', 'W3', 'W4'];
 
+/** Staff of the owner's private businesses. They sign in to the private app only and never show on the official side. */
+export function privateStaff(): User[] {
+  const staff = (id: string, name: string, post: string): User => ({ id, name, post, role: 'ROLE-14', scope: 'Private businesses', mfa: 'otp-app', devices: 1, lastSignIn: minutesAgo(2000), status: 'active' });
+  return [
+    staff('U-13', 'R. Gokhale (synthetic)', 'Civil project manager'),
+    staff('U-14', 'S. Naik (synthetic)', 'Billboard firm manager'),
+    staff('U-15', 'P. Joshi (synthetic)', 'Accountant'),
+    staff('U-16', 'K. Bhatt (synthetic)', 'Chartered accountant'),
+  ];
+}
+
 export function createSeed() {
   const users: User[] = [
     { id: 'U-01', name: 'A. Deshmukh (synthetic)', post: 'Deputy Municipal Commissioner, Zone II', role: 'ROLE-01', scope: 'Wards W1–W4', mfa: 'passkey', devices: 1, lastSignIn: minutesAgo(35), status: 'active', email: 'dmc.z2@synthetic.example' },
@@ -33,6 +44,7 @@ export function createSeed() {
     { id: 'U-10', name: 'V. Menon (synthetic)', post: 'Security Auditor', role: 'ROLE-10', scope: 'Audit (read-only)', mfa: 'passkey', devices: 1, lastSignIn: minutesAgo(4300), status: 'active' },
     { id: 'U-11', name: 'A. Deshmukh — private (synthetic)', post: 'Personal Environment Owner', role: 'ROLE-11', scope: 'Private app', mfa: 'passkey', devices: 1, lastSignIn: minutesAgo(1440), status: 'active' },
     { id: 'U-12', name: 'J. Fernandes (synthetic)', post: 'Junior Engineer, Ward W1', role: 'ROLE-05', scope: 'Ward W1', mfa: 'otp-app', devices: 0, lastSignIn: minutesAgo(20000), status: 'deactivated' },
+    ...privateStaff(),
   ];
   
   const calendar: CalendarEvent[] = [

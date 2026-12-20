@@ -10,7 +10,7 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import type { RoleId, User } from '../../frontend/src/types/index.js';
-import { ACCOUNT_USERNAMES, normalizeUsername, usernameOf } from '../../frontend/src/config/accounts.js';
+import { ACCOUNT_USERNAMES, PRIVATE_ROLES, isPrivateRole, normalizeUsername, usernameOf } from '../../frontend/src/config/accounts.js';
 import { audit, type Actor } from './audit.js';
 import { config } from './config.js';
 import { demoCredentialHash, dummyCredential, passwordSetAt, storedCredential, verifyPassword, type Credential } from './credentials.js';
@@ -26,6 +26,7 @@ declare global {
 
 export const COOKIE = 'aasiom_sid';
 export const PRIVATE_ROLE: RoleId = 'ROLE-11';
+export { PRIVATE_ROLES, isPrivateRole };
 
 /** Role groups mirroring src/config/navigation.ts. */
 export const R = {
@@ -81,6 +82,15 @@ export function allow(...roles: RoleId[]): RequestHandler {
   };
 }
 
+/** Route guard for the private service. A refusal goes to the private log, never to the official ledger. */
+export function allowPrivate(...roles: RoleId[]): RequestHandler {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    if (!req.session) fail(401, 'Session expired — please sign in again');
+    if (!roles.includes(req.session.user.role)) { privateLog('access.denied', 'denied'); fail(403, 'You are not permitted to do this'); }
+    next();
+  };
+}
+
 /** Inline check inside a handler (for rules that depend on the record, e.g. RES documents). */
 export function deny(req: Request, object: string, message = 'You are not permitted to do this'): never {
   audit(actorOf(req), 'access.denied', object, 'denied');
@@ -89,7 +99,7 @@ export function deny(req: Request, object: string, message = 'You are not permit
 }
 
 function createSession(user: User, deviceName: string): StoredSession {
-  const official = user.role !== PRIVATE_ROLE;
+  const official = !isPrivateRole(user.role);
   const token = randomBytes(32).toString('hex');
   const t = new Date();
   const session: StoredSession = {
@@ -134,8 +144,10 @@ function countFailure(map: Map<string, Counter>, key: string, max: number, t: nu
   return false;
 }
 
+const byReveal = new Map<string, Counter>();
+
 /** Test hook. */
-export function resetSignInLimits() { byUsername.clear(); byClient.clear(); }
+export function resetSignInLimits() { byUsername.clear(); byClient.clear(); byReveal.clear(); }
 
 function lockedOut(res: Response, ms: number): never {
   const seconds = Math.max(1, Math.ceil(ms / 1000));
@@ -150,14 +162,16 @@ function lockedOut(res: Response, ms: number): never {
  * (ARC-04), so its events go to a private log file instead. Neither ever contains a password, and a username is
  * recorded only when it belongs to a real account.
  */
+/** The private log: no names and no objects, and never the official ledger. */
+export function privateLog(action: string, result: 'ok' | 'denied') {
+  try {
+    mkdirSync(config.dataDir, { recursive: true });
+    appendFileSync(path.join(config.dataDir, 'private-signins.log'), `${JSON.stringify({ at: new Date().toISOString(), action, result })}\n`, { mode: 0o600 });
+  } catch { /* best effort */ }
+}
+
 function recordAuth(user: User | undefined, action: string, object: string, result: 'ok' | 'denied') {
-  if (user?.role === PRIVATE_ROLE) {
-    try {
-      mkdirSync(config.dataDir, { recursive: true });
-      appendFileSync(path.join(config.dataDir, 'private-signins.log'), `${JSON.stringify({ at: new Date().toISOString(), action, result })}\n`, { mode: 0o600 });
-    } catch { /* best effort */ }
-    return;
-  }
+  if (isPrivateRole(user?.role)) { privateLog(action, result); return; }
   audit(user ? { name: user.name, role: user.role } : { name: 'anonymous', role: 'ROLE-12' }, action, object, result);
 }
 
@@ -218,6 +232,26 @@ export async function signInWithPassword(req: Request, res: Response): Promise<S
   const s = createSession(user, deviceName);
   recordAuth(user, 'auth.sign_in', deviceName, 'ok');
   return s;
+}
+
+/**
+ * A fresh password check for someone already signed in to the private app, before hidden amounts show again.
+ * The same password check and the same kind of lockout as sign-in. True when the password is right.
+ */
+export async function checkOwnPassword(req: Request, res: Response): Promise<boolean> {
+  const user = req.session!.user, username = usernameOf(user), t = Date.now();
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const locked = remainingLock(byReveal, user.id, t);
+  if (locked) lockedOut(res, locked);
+  const current = db().users.find((u) => u.id === user.id);
+  const cred = password && password.length <= 1024 ? await credentialFor(current, username) : undefined;
+  const ok = (await verifyPassword(password || '-', cred ?? (await dummyCredential()))) && !!cred && current?.status === 'active';
+  const lockedMeanwhile = remainingLock(byReveal, user.id, t);
+  if (lockedMeanwhile) lockedOut(res, lockedMeanwhile);
+  if (ok) { byReveal.delete(user.id); privateLog('auth.reveal', 'ok'); return true; }
+  privateLog('auth.reveal_failed', 'denied');
+  if (countFailure(byReveal, user.id, config.signIn.maxFailuresPerUser, t)) { privateLog('auth.lockout', 'denied'); lockedOut(res, config.signIn.lockSeconds * 1000); }
+  return false;
 }
 
 /** Demo mode: the seeded accounts that can sign in, by job title. Usernames and titles only, nothing else. */

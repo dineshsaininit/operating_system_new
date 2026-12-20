@@ -8,14 +8,19 @@
  */
 import { Router } from 'express';
 import type { Expense, FamilyEvent, Holding } from '../../../frontend/src/types/index.js';
-import { attachPrivateSession, allow, PRIVATE_ROLE } from '../auth.js';
+import { attachPrivateSession, allowPrivate, PRIVATE_ROLE, PRIVATE_ROLES } from '../auth.js';
 import { find } from '../domain.js';
 import { fail, requireFields } from '../errors.js';
 import { pdb, savePrivate } from '../store.js';
 import { now, uid } from '../util.js';
+import { business } from './business.js';
 
 export const priv = Router();
-priv.use(attachPrivateSession, allow(PRIVATE_ROLE));
+priv.use(attachPrivateSession, allowPrivate(...PRIVATE_ROLES));
+// The businesses save their own changes, and only when a change succeeds.
+priv.use('/business', business);
+// Everything below is the owner's own: holdings, loans, vault, family and expenses. Business staff never get here.
+priv.use(allowPrivate(PRIVATE_ROLE));
 // Persist the private store after every mutating request.
 priv.use((req, res, next) => { res.on('finish', () => { if (req.method !== 'GET' && res.statusCode < 500) savePrivate(); }); next(); });
 

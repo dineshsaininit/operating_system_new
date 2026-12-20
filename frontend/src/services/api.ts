@@ -22,7 +22,7 @@ import type {
   Task, TaskState, User, Visitor, AuditEvent, AIInteraction, StatutoryItem, Inspection, DakItem, Lang,
 } from '@/types';
 import { db, persistDb } from '@/data/mockDb';
-import { normalizeUsername, usernameOf } from '@/config/accounts';
+import { isPrivateRole, normalizeUsername, usernameOf } from '@/config/accounts';
 import { bus } from './bus';
 import { ApiError, USE_MOCK, http, setAuthToken } from './http';
 import { fakeHash, sleep, uid } from '@/lib/utils';
@@ -54,7 +54,8 @@ async function call<T>(req: Req, mock: () => T | Promise<T>, opts: { mutate?: bo
       result = await http<T>(req.method, req.path, req.body);
     } catch (e) {
       // 401 = session expired/unknown on the server → back to sign-in (contract §1).
-      if (e instanceof ApiError && e.status === 401 && !req.path.startsWith('/auth/')) {
+      // A wrong password when showing hidden figures again is not an ended session.
+      if (e instanceof ApiError && e.status === 401 && !req.path.startsWith('/auth/') && !req.path.endsWith('/private/business/reveal')) {
         try { sessionStorage.removeItem('aasiom.session'); } catch { /* ignore */ }
         setAuthToken(null);
         if (window.location.pathname !== '/') window.location.assign('/');
@@ -106,6 +107,7 @@ function fail(status: number, message: string): never {
 }
 
 const can = (...roles: RoleId[]) => roles.includes(actor.role);
+function ownerOnly() { if (actor.role !== 'ROLE-11') fail(404, 'Not found'); }
 
 // BR-011 task state machine
 export const TASK_TRANSITIONS: Record<TaskState, TaskState[]> = {
@@ -133,8 +135,8 @@ export const api = {
         actor = { name: user.name, role: user.role };
         audit('auth.sign_in', 'Screen preview');
         return { user, token: uid('TOK'), deviceName: 'Screen preview', signedInAt: new Date().toISOString() };
-      }).then((s) => { actor = { name: s.user.name, role: s.user.role }; setAuthToken(s.token); if (s.user.role !== 'ROLE-11') primeFromServer(); return s; }),
-    resume: (s: Session) => { actor = { name: s.user.name, role: s.user.role }; setAuthToken(s.token); if (s.user.role !== 'ROLE-11') primeFromServer(); },
+      }).then((s) => { actor = { name: s.user.name, role: s.user.role }; setAuthToken(s.token); if (!isPrivateRole(s.user.role)) primeFromServer(); return s; }),
+    resume: (s: Session) => { actor = { name: s.user.name, role: s.user.role }; setAuthToken(s.token); if (!isPrivateRole(s.user.role)) primeFromServer(); },
     signOut: () => call<void>({ method: 'POST', path: '/auth/sign-out' }, () => { audit('auth.sign_out', 'session'); setAuthToken(null); }),
     devices: () => call({ method: 'GET', path: '/me/devices' }, () => db.devices),
     revokeDevice: (id: string) => call({ method: 'DELETE', path: `/me/devices/${id}` }, () => {
@@ -606,23 +608,25 @@ export const api = {
   },
 
   // ── Private Wealth & Life OS (separate service, separate keys — never mixed with official data) ──
+  // The owner's personal pages. Business staff (ROLE-14) share the private app but never read these.
   private: {
-    dashboard: () => call({ method: 'GET', path: '/private/dashboard' }, () => ({ dues: db.privateDues, holdings: db.holdings, liabilities: db.liabilities })),
-    holdings: () => call<Holding[]>({ method: 'GET', path: '/private/holdings' }, () => db.holdings),
-    addHolding: (h: Omit<Holding, 'id'>) => call({ method: 'POST', path: '/private/holdings', body: h }, () => { db.holdings.push({ ...h, id: uid('H') }); }),
-    liabilities: () => call({ method: 'GET', path: '/private/liabilities' }, () => ({ loans: db.liabilities, policies: db.policies })),
-    vault: () => call({ method: 'GET', path: '/private/vault' }, () => db.vault),
-    family: () => call<FamilyEvent[]>({ method: 'GET', path: '/private/family-events' }, () => db.familyEvents),
+    dashboard: () => call({ method: 'GET', path: '/private/dashboard' }, () => { ownerOnly(); return { dues: db.privateDues, holdings: db.holdings, liabilities: db.liabilities }; }),
+    holdings: () => call<Holding[]>({ method: 'GET', path: '/private/holdings' }, () => { ownerOnly(); return db.holdings; }),
+    addHolding: (h: Omit<Holding, 'id'>) => call({ method: 'POST', path: '/private/holdings', body: h }, () => { ownerOnly(); db.holdings.push({ ...h, id: uid('H') }); }),
+    liabilities: () => call({ method: 'GET', path: '/private/liabilities' }, () => { ownerOnly(); return { loans: db.liabilities, policies: db.policies }; }),
+    vault: () => call({ method: 'GET', path: '/private/vault' }, () => { ownerOnly(); return db.vault; }),
+    family: () => call<FamilyEvent[]>({ method: 'GET', path: '/private/family-events' }, () => { ownerOnly(); return db.familyEvents; }),
     addFamilyEvent: (e: Omit<FamilyEvent, 'id'>) => call({ method: 'POST', path: '/private/family-events', body: e }, () => {
-      db.familyEvents.push({ ...e, id: uid('FE') });
+      ownerOnly(); db.familyEvents.push({ ...e, id: uid('FE') });
     }),
     toggleBlock: (id: string) => call({ method: 'POST', path: `/private/family-events/${id}/toggle-block` }, () => {
+      ownerOnly();
       const e = db.familyEvents.find((x) => x.id === id); if (!e) return;
       e.blockWork = !e.blockWork;
     }),
-    expenses: () => call<Expense[]>({ method: 'GET', path: '/private/expenses' }, () => db.expenses),
-    addExpense: (e: Omit<Expense, 'id'>) => call({ method: 'POST', path: '/private/expenses', body: e }, () => { db.expenses.unshift({ ...e, id: uid('EX') }); }),
-    compliance: () => call({ method: 'GET', path: '/private/compliance' }, () => db.compliance),
+    expenses: () => call<Expense[]>({ method: 'GET', path: '/private/expenses' }, () => { ownerOnly(); return db.expenses; }),
+    addExpense: (e: Omit<Expense, 'id'>) => call({ method: 'POST', path: '/private/expenses', body: e }, () => { ownerOnly(); db.expenses.unshift({ ...e, id: uid('EX') }); }),
+    compliance: () => call({ method: 'GET', path: '/private/compliance' }, () => { ownerOnly(); return db.compliance; }),
   },
 };
 
