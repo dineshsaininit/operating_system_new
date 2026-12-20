@@ -5,6 +5,7 @@ import {
   Map, FileBarChart, Scale, Landmark, Siren, ScrollText, Search, Camera, ArrowRightLeft, ShieldCheck, Settings2,
   FileSearch, DatabaseBackup, Activity, UserCircle, MonitorSmartphone, Wallet, Shield, Vault, CalendarHeart,
   Receipt, FileCheck2, Mail, ClipboardCheck, HeartHandshake, LineChart, ConciergeBell, Contact,
+  FolderKanban, Megaphone, Ellipsis,
 } from 'lucide-react';
 import type { Environment, Release, RoleId } from '@/types';
 import type { StringKey } from '@/i18n/strings';
@@ -30,10 +31,20 @@ const PA: RoleId[] = ['ROLE-02'];
 const EXEC_PA: RoleId[] = ['ROLE-01', 'ROLE-02'];
 const OFFICIAL: RoleId[] = ['ROLE-01', 'ROLE-02', 'ROLE-03', 'ROLE-04', 'ROLE-05', 'ROLE-06', 'ROLE-07', 'ROLE-08', 'ROLE-09', 'ROLE-10'];
 
+/** The executive's four destinations (phone bottom bar and desktop sidebar). Everything else is under More. */
+export const EXEC_PRIMARY = ['today', 'cases', 'mumbai', 'more'] as const;
+
 export const NAV: NavSection[] = [
   {
-    title: 'Executive desk', env: 'executive', items: [
+    title: 'Desk', env: 'executive', items: [
       { key: 'today', path: '/exec/today', label: 'Today', i18n: 'today', icon: Sun, roles: EXEC, release: 'P0', screen: 'SCR-02', env: 'executive' },
+      { key: 'cases', path: '/exec/cases', label: 'Cases', i18n: 'cases', icon: FolderKanban, roles: EXEC_PA, release: 'P0', screen: 'NEW', env: 'executive', keywords: 'tasks approve return decision' },
+      { key: 'mumbai', path: '/exec/mumbai', label: 'Mumbai', i18n: 'mumbai', icon: Megaphone, roles: [...EXEC_PA, 'ROLE-03'], release: 'P0', screen: 'NEW', env: 'executive', keywords: 'city notices warnings news' },
+      { key: 'more', path: '/exec/more', label: 'More', i18n: 'more', icon: Ellipsis, roles: EXEC, release: 'P0', screen: 'NEW', env: 'executive' },
+    ],
+  },
+  {
+    title: 'Executive desk', env: 'executive', items: [
       { key: 'decide', path: '/exec/decide', label: 'Decide', i18n: 'decide', icon: Gavel, roles: EXEC, release: 'P0', screen: 'SCR-03', env: 'executive', badge: 'decide' },
       { key: 'ask', path: '/exec/ask', label: 'Ask assistant', i18n: 'ask', icon: Sparkles, roles: EXEC_PA, release: 'P1', screen: 'SCR-04', env: 'executive', keywords: 'ai chat voice' },
       { key: 'office', path: '/exec/office', label: 'Office hub', i18n: 'office', icon: LayoutGrid, roles: EXEC_PA, release: 'P0', screen: 'SCR-05', env: 'executive', keywords: 'directory contacts' },

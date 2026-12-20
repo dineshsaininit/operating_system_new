@@ -624,3 +624,6 @@ export const api = {
 };
 
 export type Api = typeof api;
+
+/** Plumbing reused by services/officeApi.ts (officer's screens), so both share one server/mock switch. */
+export const apiInternals = { call, audit, notify, fail, actor: () => actor };

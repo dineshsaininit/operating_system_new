@@ -7,6 +7,7 @@ import { useToast } from '@/store/ToastContext';
 import { Badge, Button, Card, CardHeader, Drawer, EmptyState, Field, InfoNote, KeyValue, PageHeader, ReasonDialog, Select, SkeletonList, StatCard, TableWrap, Tabs, Textarea } from '@/components/ui';
 import { QUEUE_META, REQUEST_META } from '@/components/domain';
 import { RedirectDialog } from '@/pages/executive/Office';
+import { ReturnedByOfficer } from './ReturnedByOfficer';
 import { cn, daysBetween, dueLabel, fmtDateTime, fmtTime, relative } from '@/lib/utils';
 import type { AppointmentRequest, QueueEntry, RequestChannel } from '@/types';
 
@@ -40,6 +41,7 @@ export function PAConsole() {
           </Select>
         </Card>
       </div>
+      <ReturnedByOfficer />
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[2fr_1fr]">
         <Card className="overflow-hidden">

@@ -7,8 +7,13 @@ import { TASK_STATES, TASK_TRANSITIONS, addDecide, find, newTask, notify, office
 import { fail, requireFields } from '../errors.js';
 import { db } from '../store.js';
 import { now, uid } from '../util.js';
+import { notificationInScope } from '../officeData.js';
+import { cases } from './cases.js';
+import { notices } from './notices.js';
 
 export const work = Router();
+// Officer's screens: Cases + Today summary, and the public city-notices collection (own route files).
+work.use(cases, notices);
 const q = () => db();
 const TASK_ROLES = [...R.EXEC_PA, ...R.OFFICERS];
 const OFFICER_MOVES: TaskState[] = ['acknowledged', 'in-progress', 'submitted'];
@@ -298,7 +303,10 @@ work.post('/meetings/:id/approve-minutes', allow(...R.EXEC_PA), (req, res) => {
 });
 
 // ───────────── Notifications (SCR-57) ─────────────
-const visibleNotifications = (req: Request) => q().notifications.filter((n) => !n.audience || n.audience.includes(roleOf(req)));
+const visibleNotifications = (req: Request) => {
+  const inScope = notificationInScope(req);
+  return q().notifications.filter((n) => (!n.audience || n.audience.includes(roleOf(req))) && inScope(n));
+};
 
 work.get('/notifications', allow(...R.OFFICIAL), (req, res) => { res.json(visibleNotifications(req).map(publicNotification)); });
 work.post('/notifications/read-all', allow(...R.OFFICIAL), (req, res) => { visibleNotifications(req).forEach((n) => (n.read = true)); res.status(204).end(); });

@@ -2,15 +2,16 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, Search, Menu, X, ChevronDown, LogOut, Moon, Sun, Monitor, Languages, Type, WifiOff, Siren, Plane,
-  FlaskConical, Keyboard, UserCircle, Repeat2, RotateCcw, Command, Sun as TodayIcon, Gavel, Sparkles, LayoutGrid,
+  FlaskConical, Keyboard, UserCircle, Repeat2, RotateCcw, Command, Sun as TodayIcon, FolderKanban, Megaphone, Ellipsis,
 } from 'lucide-react';
-import { NAV, ROLE_META, canAccess } from '@/config/navigation';
+import { EXEC_PRIMARY, NAV, ROLE_META, canAccess } from '@/config/navigation';
 import { useApp } from '@/store/AppContext';
 import { useApi } from '@/services/useApi';
 import { api } from '@/services/api';
 import { resetDemoData } from '@/data/mockDb';
 import { cn, relative } from '@/lib/utils';
-import { LANG_LABEL } from '@/i18n/strings';
+import { LANG_LABEL, fill } from '@/i18n/strings';
+import { fmtClock } from '@/components/officer';
 import { Avatar, Badge, Modal, ReleaseBadge } from '@/components/ui';
 import { CommandPalette } from './CommandPalette';
 import { BackendStatusPill } from '@/components/BackendStatus';
@@ -65,7 +66,9 @@ function Logo({ compact }: { compact?: boolean }) {
 function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: ReturnType<typeof useCounts> }) {
   const { session, t } = useApp();
   const role = session!.user.role;
-  const sections = NAV.map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(role)) })).filter((s) => s.items.length);
+  // The executive's sidebar matches the phone bar: Today, Cases, Mumbai, More. Every other screen is under More.
+  const primaryOnly = role === 'ROLE-01';
+  const sections = NAV.map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(role) && (!primaryOnly || (EXEC_PRIMARY as readonly string[]).includes(i.key))) })).filter((s) => s.items.length);
   const envDot: Record<string, string> = { executive: 'bg-blue-400', governance: 'bg-green-400', platform: 'bg-slate-400' };
 
   return (
@@ -213,46 +216,58 @@ function useOutside(ref: React.RefObject<HTMLElement>, cb: () => void) {
 }
 
 function Banners() {
-  const { online, session } = useApp();
+  const { online, session, t, lang } = useApp();
   const role = session!.user.role;
-  const { data: em } = useApi(() => ((CAN_SEE.emergency as RoleId[]).includes(role) ? api.governance.emergency() : none(null)), [role]);
+  const { data: em } = useApi(() => ((CAN_SEE.emergency as RoleId[]).includes(role) ? api.governance.emergency() : none(null)), [role], { pollMs: 30_000 });
   const { data: absence } = useApi(() => ((CAN_SEE.absence as RoleId[]).includes(role) ? api.absence.get() : none(null)), [role]);
+  const emLink = canAccess(role, '/gov/emergency');
   return (
     <>
       {em?.active && (
-        <Link to={canAccess(role, '/gov/emergency') ? '/gov/emergency' : '#'} className="flex items-center justify-center gap-2 bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">
-          <Siren className="h-4 w-4 animate-pulse" /> EMERGENCY MODE: {em.title} · declared {relative(em.declaredAt!)} — queue paused, Peace Mode overridden
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-red-700 px-4 py-2 text-center text-sm font-semibold text-white" role="alert">
+          <span className="inline-flex items-center gap-2 font-bold"><Siren className="h-5 w-5 shrink-0" aria-hidden />{t('emergencyActive')}</span>
+          <span className="break-words">{fill(t('emergencyBannerBody'), { title: em.title ?? '', time: em.declaredAt ? fmtClock(em.declaredAt, lang) : '—' })}</span>
+          {emLink && <Link to="/gov/emergency" className="inline-flex min-h-11 items-center rounded-lg bg-white px-3 font-bold text-red-800 underline-offset-2 hover:underline">{t('openEmergency')}</Link>}
+        </div>
       )}
       {absence?.active && ['ROLE-01', 'ROLE-02'].includes(role) && (
-        <Link to="/exec/absence" className="flex items-center justify-center gap-2 bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white">
-          <Plane className="h-3.5 w-3.5" /> Absence mode on — {absence.delegationRecord ? `routing under delegation ${absence.delegationRecord}` : `${absence.heldItems} items held (no delegation record)`}
+        <Link to="/exec/absence" className="flex min-h-11 flex-wrap items-center justify-center gap-2 bg-indigo-700 px-4 py-1.5 text-center text-sm font-semibold text-white">
+          <Plane className="h-4 w-4 shrink-0" aria-hidden /> {absence.delegationRecord ? fill(t('absenceOnDelegation'), { ref: absence.delegationRecord }) : fill(t('absenceHeld'), { n: absence.heldItems })}
         </Link>
       )}
       {!online && (
-        <div className="flex items-center justify-center gap-2 bg-slate-800 px-4 py-1.5 text-xs font-semibold text-white">
-          <WifiOff className="h-3.5 w-3.5" /> You are offline — showing cached data; actions that need the server are disabled
+        <div className="flex flex-wrap items-center justify-center gap-2 bg-slate-800 px-4 py-2 text-center text-sm font-semibold text-white" role="status">
+          <WifiOff className="h-4 w-4 shrink-0" aria-hidden /> <span>{t('offlineTitle')}.</span> <span className="font-normal">{t('offlineBody')}</span>
         </div>
       )}
     </>
   );
 }
 
+/** Phone and tablet bar for the executive: Today, Cases, Mumbai, More. "More" stays lit on any other screen. */
 function ExecBottomTabs() {
   const { t } = useApp();
+  const { pathname } = useLocation();
   const items = [
     { to: '/exec/today', label: t('today'), icon: TodayIcon },
-    { to: '/exec/decide', label: t('decide'), icon: Gavel },
-    { to: '/exec/ask', label: t('ask'), icon: Sparkles },
-    { to: '/exec/office', label: t('office'), icon: LayoutGrid },
+    { to: '/exec/cases', label: t('cases'), icon: FolderKanban },
+    { to: '/exec/mumbai', label: t('mumbai'), icon: Megaphone },
+    { to: '/exec/more', label: t('more'), icon: Ellipsis },
   ];
+  const inPrimary = items.slice(0, 3).find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      {items.map((i) => (
-        <NavLink key={i.to} to={i.to} className={({ isActive }) => cn('flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold', isActive ? 'text-primary' : 'text-muted')}>
-          <i.icon className="h-5 w-5" />{i.label}
-        </NavLink>
-      ))}
+    <nav aria-label={t('mainNav')} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {items.map((i) => {
+        const active = inPrimary ? inPrimary.to === i.to : i.to === '/exec/more';
+        return (
+          <Link key={i.to} to={i.to} aria-current={active ? 'page' : undefined}
+            className={cn('flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-xs font-semibold leading-tight', active ? 'text-primary' : 'text-muted hover:text-ink')}>
+            <i.icon className="h-6 w-6 shrink-0" aria-hidden />
+            <span className="max-w-full break-words">{i.label}</span>
+            <span className={cn('mt-0.5 h-1 w-8 rounded-full', active ? 'bg-primary' : 'bg-transparent')} aria-hidden />
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -376,7 +391,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
           </div>
         </header>
         <div key={`p-${loc.pathname}`} className="route-progress pointer-events-none fixed left-0 right-0 top-0 z-[60] h-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 lg:left-[264px]" />
-        <main className={cn('mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-6 lg:px-8', isExec && 'pb-24 md:pb-8')}>
+        <main className={cn('mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-6 lg:px-8', isExec && 'pb-32 lg:pb-8')}>
           <div key={loc.pathname} className="page-enter">{children ?? <Outlet />}</div>
         </main>
       </div>
