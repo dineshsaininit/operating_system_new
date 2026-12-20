@@ -171,9 +171,7 @@ export function CityScene({ period, rain, className, style }: { period: Period; 
           {[[1010, 70], [1120, 120], [1210, 58], [1330, 150], [1390, 80], [940, 160], [1260, 210], [880, 96], [600, 60], [690, 140]].map(([x, y], i) => (
             <circle key={i} cx={x} cy={y} r={i % 3 ? 1.2 : 1.8} opacity={0.5 + (i % 3) * 0.15} />
           ))}
-          <circle cx="1290" cy="96" r="26" fill="#F7EEDC" opacity=".12" />
-          <circle cx="1290" cy="96" r="15" fill="#F4EAD6" />
-          <circle cx="1284" cy="91" r="15" fill={p.sky[0]} opacity=".55" />
+          <path d="M1284 82A15.4 15.4 0 1 1 1276 103A13 13 0 0 0 1284 82Z" fill="#F4EAD6" />
         </g>
       )}
 
