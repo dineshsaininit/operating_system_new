@@ -166,6 +166,7 @@ const dict = {
   reasonLabel: { en: 'Reason', mr: 'कारण', hi: 'कारण' },
   byWhom: { en: 'By {who}', mr: '{who} यांच्याकडून', hi: '{who} द्वारा' },
   dueOn: { en: 'Due {date}', mr: 'देय {date}', hi: 'देय {date}' },
+  dayOverdue: { en: '1 day overdue', mr: '1 दिवस मुदतबाह्य', hi: '1 दिन समय-सीमा पार' },
   daysOverdue: { en: '{n} days overdue', mr: '{n} दिवस मुदतबाह्य', hi: '{n} दिन समय-सीमा पार' },
   priorityHigh: { en: 'High priority', mr: 'उच्च प्राधान्य', hi: 'उच्च प्राथमिकता' },
   escalated: { en: 'Escalated', mr: 'वरिष्ठांकडे पाठवले', hi: 'उच्च स्तर पर भेजा' },

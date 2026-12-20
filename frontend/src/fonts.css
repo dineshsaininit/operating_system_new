@@ -3,6 +3,9 @@
  * Only the weights the UI uses: font-normal 400, medium 500, semibold 600, bold 700, extrabold 800.
  * Each file lists every subset with a unicode-range, so the browser loads only the subsets a page needs.
  */
+/* Headings: Anek Devanagari, one variable file per script (wght axis only). */
+@import '@fontsource-variable/anek-devanagari/wght.css';
+
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/500.css';
 @import '@fontsource/inter/600.css';

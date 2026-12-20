@@ -132,7 +132,7 @@ export default function CalendarPage({ mode = 'exec' }: { mode?: 'exec' | 'pa' }
                 {days.map((d) => (
                   <div key={d.toISOString()} className={cn('border-l border-line px-2 py-2 text-center', isSameDay(d, new Date()) && 'bg-primary/[0.05]')}>
                     <p className="text-[11px] font-semibold uppercase text-muted">{d.toLocaleDateString('en-IN', { weekday: 'short' })}</p>
-                    <p className={cn('mx-auto mt-0.5 grid h-7 w-7 place-items-center rounded-full text-sm font-bold', isSameDay(d, new Date()) && 'bg-primary text-white')}>{d.getDate()}</p>
+                    <p className={cn('mx-auto mt-0.5 grid h-7 w-7 place-items-center rounded-full text-sm font-bold', isSameDay(d, new Date()) && 'bg-primary text-on-primary')}>{d.getDate()}</p>
                   </div>
                 ))}
               </div>

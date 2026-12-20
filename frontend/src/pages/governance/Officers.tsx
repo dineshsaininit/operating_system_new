@@ -207,7 +207,7 @@ export function CsrProjectDetail() {
         </Card>
         <div className="space-y-3">
           <Card className="p-5 space-y-2">
-            <label className="block"><span className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-white"><Upload className="h-4 w-4" />Upload evidence</span><input type="file" multiple className="hidden" onChange={() => toast('success', 'Evidence uploaded', 'Linked to current milestone')} /></label>
+            <label className="block"><span className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-on-primary"><Upload className="h-4 w-4" />Upload evidence</span><input type="file" multiple className="hidden" onChange={() => toast('success', 'Evidence uploaded', 'Linked to current milestone')} /></label>
             <Button variant="secondary" className="w-full" icon={Award} onClick={() => run(api.drafts.save({ title: `Recognition letter — ${p.partner}`, body: `Draft recognition for ${p.partner} for "${p.title}". (synthetic)`, aiGenerated: false, channel: 'letter', recipient: p.partner }), 'Recognition drafted', 'In Drafts & outbox — needs executive approval')}>Draft recognition</Button>
           </Card>
         </div>

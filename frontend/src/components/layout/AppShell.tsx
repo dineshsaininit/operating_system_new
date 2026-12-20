@@ -16,6 +16,7 @@ import { tSignIn } from '@/i18n/signInStrings';
 import { Avatar, Badge, Modal } from '@/components/ui';
 import { CommandPalette } from './CommandPalette';
 import { BackendStatusPill } from '@/components/BackendStatus';
+import { BrandMark } from '@/components/BrandMark';
 import type { Lang, RoleId } from '@/types';
 
 /**
@@ -51,13 +52,11 @@ function useCounts() {
 function Logo({ compact }: { compact?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2.5">
-      <div className="relative grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 shadow-lg shadow-blue-900/40 transition-transform duration-500 hover:rotate-[8deg] hover:scale-110">
-        <svg viewBox="0 0 64 64" className="h-5 w-5"><path d="M32 10 52 52H41.5L32 31 22.5 52H12Z" fill="#fff" /><circle cx="32" cy="45" r="4.5" fill="#F59E0B" /></svg>
-      </div>
+      <BrandMark className="h-9 w-9 ring-1 ring-white/15" />
       {!compact && (
         <div className="leading-tight">
-          <p className="text-[15px] font-extrabold tracking-tight text-white">AASIOM</p>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-200/70">Command OS</p>
+          <p className="font-display text-base font-bold text-[#FFF8EC]">AASIOM</p>
+          <p className="text-xs font-medium text-[#C9CFDB]">Command OS</p>
         </div>
       )}
     </Link>
@@ -70,20 +69,19 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Retu
   // The executive's sidebar matches the phone bar: Today, Cases, Mumbai, More. Every other screen is under More.
   const primaryOnly = role === 'ROLE-01';
   const sections = NAV.map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(role) && (!primaryOnly || (EXEC_PRIMARY as readonly string[]).includes(i.key))) })).filter((s) => s.items.length);
-  const envDot: Record<string, string> = { executive: 'bg-blue-400', governance: 'bg-green-400', platform: 'bg-slate-400' };
+  const envDot: Record<string, string> = { executive: 'bg-[#9DB8E3]', governance: 'bg-[#7CC4A0]', platform: 'bg-[#B9BFCC]' };
 
   return (
-    <div className="flex h-full flex-col bg-gradient-to-b from-navy-800 to-navy-900 text-slate-300">
+    <div className="flex h-full flex-col bg-[#14223D] text-[#D5DAE4]">
       <div className="flex h-16 items-center px-5"><Logo /></div>
       <div className="mx-3 mb-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Office</p>
-        <p className="mt-0.5 text-sm font-semibold text-white">DMC Zone II (synthetic)</p>
-        <p className="text-[11px] text-slate-400">Wards W1–W4 · BMC</p>
+        <p className="text-sm font-semibold text-[#FFF8EC]">DMC Zone II (synthetic)</p>
+        <p className="text-xs text-[#AEB6C6]">Wards W1–W4</p>
       </div>
       <nav className="nav-scroll flex-1 space-y-5 overflow-y-auto px-3 pb-4">
         {sections.map((s) => (
           <div key={s.title}>
-            <p className="mb-1.5 flex items-center gap-2 px-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            <p className="mb-1.5 flex items-center gap-2 px-2 text-xs font-semibold text-[#AEB6C6]">
               <span className={cn('h-1.5 w-1.5 rounded-full', envDot[s.env])} />{s.title}
             </p>
             <div className="space-y-0.5">
@@ -93,15 +91,15 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Retu
                   <NavLink
                     key={i.key} to={i.path} end={i.path === '/pa' || i.path === '/private'} onClick={onNavigate}
                     className={({ isActive }) => cn(
-                      'group flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium transition',
-                      isActive && !i.path.includes('#') ? 'relative bg-gradient-to-r from-blue-500/25 to-blue-500/[0.04] text-white ring-1 ring-white/10 before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-full before:bg-blue-400 before:shadow-[0_0_12px_2px_rgb(96_165_250/0.6)]' : 'text-slate-300/90 hover:translate-x-0.5 hover:bg-white/[0.06] hover:text-white',
+                      'group flex min-h-10 items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition',
+                      isActive && !i.path.includes('#') ? 'bg-[#F6EFE1] font-semibold text-[#14223D] shadow-[inset_1px_1px_0_rgb(255_255_255/.8),0_4px_10px_-4px_rgb(0_0_0/.5)]' : 'text-[#D5DAE4] hover:bg-white/[0.07] hover:text-[#FFF8EC]',
                     )}
                   >
                     {({ isActive }) => (
                       <>
-                        <i.icon className={cn('h-[17px] w-[17px] shrink-0', isActive && !i.path.includes('#') ? 'text-blue-300' : 'text-slate-400 group-hover:text-slate-200')} />
+                        <i.icon className={cn('h-[18px] w-[18px] shrink-0', isActive && !i.path.includes('#') ? 'text-[#1B3A6B]' : 'text-[#AEB6C6] group-hover:text-[#FFF8EC]')} />
                         <span className="flex-1 truncate">{i.i18n ? t(i.i18n) : i.label}</span>
-                        {count > 0 && <span className="rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 px-1.5 py-px text-[10px] font-bold text-white shadow-[0_0_10px_rgb(59_130_246/0.5)]">{count}</span>}
+                        {count > 0 && <span className={cn('rounded-full px-1.5 py-px text-[11px] font-bold', isActive ? 'bg-[#1B3A6B] text-[#FFF8EC]' : 'bg-[#F6EFE1] text-[#14223D]')}>{count}</span>}
 
                       </>
                     )}
@@ -112,7 +110,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Retu
           </div>
         ))}
       </nav>
-      <div className="border-t border-white/10 p-3 text-[10px] leading-relaxed text-slate-500">
+      <div className="border-t border-white/10 p-3 text-xs leading-relaxed text-[#AEB6C6]">
         AASIOM Command OS<br />Demonstration · synthetic data only
       </div>
     </div>
@@ -187,7 +185,7 @@ function UserMenu({ onClose }: { onClose: () => void }) {
       </div>
       <div className="border-t border-line p-1.5">
         {/* No password-free role switching: another account means signing out and signing in again. */}
-        <button onClick={async () => { onClose(); await signOut(); nav('/', { replace: true }); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Repeat2 className="h-4 w-4 text-muted" />{tSignIn('signInAsOther', lang)}</button>
+        <button onClick={async () => { onClose(); await signOut(); nav('/signin', { replace: true }); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Repeat2 className="h-4 w-4 text-muted" />{tSignIn('signInAsOther', lang)}</button>
         <Link to="/account" onClick={onClose} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><UserCircle className="h-4 w-4 text-muted" />Account & devices</Link>
         <button onClick={() => { onClose(); setShortcutsOpen(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Keyboard className="h-4 w-4 text-muted" />Keyboard shortcuts</button>
         <button onClick={() => { if (confirm('Reset all synthetic demo data to its original state?')) resetDemoData(); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><RotateCcw className="h-4 w-4 text-muted" />Reset demo data</button>
@@ -221,7 +219,7 @@ function Banners() {
         </div>
       )}
       {absence?.active && ['ROLE-01', 'ROLE-02'].includes(role) && (
-        <Link to="/exec/absence" className="flex min-h-11 flex-wrap items-center justify-center gap-2 bg-indigo-700 px-4 py-1.5 text-center text-sm font-semibold text-white">
+        <Link to="/exec/absence" className="flex min-h-11 flex-wrap items-center justify-center gap-2 bg-[#1B3A6B] px-4 py-1.5 text-center text-sm font-semibold text-white">
           <Plane className="h-4 w-4 shrink-0" aria-hidden /> {absence.delegationRecord ? fill(t('absenceOnDelegation'), { ref: absence.delegationRecord }) : fill(t('absenceHeld'), { n: absence.heldItems })}
         </Link>
       )}
@@ -246,15 +244,15 @@ function ExecBottomTabs() {
   ];
   const inPrimary = items.slice(0, 3).find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
   return (
-    <nav aria-label={t('mainNav')} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label={t('mainNav')} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-1 border-t border-line bg-surface px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 lg:hidden">
       {items.map((i) => {
         const active = inPrimary ? inPrimary.to === i.to : i.to === '/exec/more';
         return (
           <Link key={i.to} to={i.to} aria-current={active ? 'page' : undefined}
-            className={cn('flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-[length:min(0.75rem,17px)] font-semibold leading-tight', active ? 'text-primary' : 'text-muted hover:text-ink')}>
+            className={cn('flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-center text-[length:min(0.8rem,17px)] font-semibold leading-tight transition',
+              active ? 'clay text-primary' : 'text-muted hover:text-ink')}>
             <i.icon className="h-6 w-6 shrink-0" aria-hidden />
             <span className="max-w-full break-words">{i.label}</span>
-            <span className={cn('mt-0.5 h-1 w-8 rounded-full', active ? 'bg-primary' : 'bg-transparent')} aria-hidden />
           </Link>
         );
       })}
@@ -350,7 +348,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[264px]">
         <SyntheticStrip />
         <Banners />
-        <header className={cn('sticky top-0 z-20 flex h-16 items-center border-b border-line bg-surface/85 backdrop-blur-xl sm:gap-3 sm:px-6', bigText ? 'gap-1 px-2' : 'gap-3 px-4')}>
+        <header className={cn('sticky top-0 z-20 flex h-16 items-center border-b border-line bg-surface sm:gap-3 sm:px-6', bigText ? 'gap-1 px-2' : 'gap-3 px-4')}>
           <button onClick={() => setMobileOpen(true)} className={cn('shrink-0 rounded-lg text-muted hover:bg-surface-2 sm:p-2 lg:hidden', bigText ? 'p-1' : 'p-2')} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
           <button onClick={() => setPaletteOpen(true)} aria-label={t('search')} className={cn('group flex h-10 min-w-0 max-w-md items-center gap-2.5 rounded-xl border border-line bg-surface-2/70 text-sm text-muted transition hover:border-primary/40 sm:flex-1 sm:px-3', bigText ? 'px-2' : 'flex-1 px-3')}>
             <Search className="h-4 w-4 shrink-0" aria-hidden /><span className={cn('flex-1 truncate text-left sm:block', bigText && 'hidden')}>{t('search')}</span>
@@ -382,7 +380,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
             </div>
           </div>
         </header>
-        <div key={`p-${loc.pathname}`} className="route-progress pointer-events-none fixed left-0 right-0 top-0 z-[60] h-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 lg:left-[264px]" />
+        <div key={`p-${loc.pathname}`} className="route-progress pointer-events-none fixed left-0 right-0 top-0 z-[60] h-0.5 bg-primary lg:left-[264px]" />
         <main className={cn('mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-6 lg:px-8', isExec && 'pb-32 lg:pb-8')}>
           <div key={loc.pathname} className="page-enter">{children ?? <Outlet />}</div>
         </main>

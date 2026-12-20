@@ -1,38 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Building2, Send, CheckCircle2, Search, RefreshCw, ShieldCheck, Paperclip, Ticket, Clock, ArrowLeft, Copy } from 'lucide-react';
+import { Send, CheckCircle2, Search, RefreshCw, ShieldCheck, Paperclip, Ticket, Clock, ArrowLeft, Copy } from 'lucide-react';
 import { api } from '@/services/api';
 import { CATEGORIES, WARDS } from '@/data/mockDb';
 import { useApp } from '@/store/AppContext';
 import { useToast } from '@/store/ToastContext';
 import { Badge, Button, Card, Field, Input, Modal, Select, Textarea } from '@/components/ui';
 import { REQUEST_META, QUEUE_META } from '@/components/domain';
-import { SyntheticStrip } from '@/components/layout/AppShell';
-import { LANG_LABEL } from '@/i18n/strings';
-import { cn, fmtDateTime } from '@/lib/utils';
-import type { Lang } from '@/types';
-
-function PublicShell({ children }: { children: ReactNode }) {
-  const { lang, setLang } = useApp();
-  return (
-    <div className="min-h-full bg-bg">
-      <SyntheticStrip />
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white"><Building2 className="h-5 w-5" /></div>
-            <div><p className="text-sm font-bold">Office of the Deputy Municipal Commissioner</p><p className="text-xs text-muted">Zone II (synthetic office) · Public services</p></div>
-          </div>
-          <div className="flex rounded-xl bg-surface-2 p-1 ring-1 ring-line">{(['en', 'mr', 'hi'] as Lang[]).map((l) => <button key={l} onClick={() => setLang(l)} className={cn('rounded-lg px-2.5 py-1 text-xs font-semibold', lang === l ? 'bg-surface shadow-sm' : 'text-muted')}>{LANG_LABEL[l]}</button>)}</div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
-      <footer className="mx-auto max-w-5xl px-4 pb-10 text-xs text-muted">
-        <div className="flex flex-wrap gap-4 border-t border-line pt-6"><Link to="/public/request" className="hover:text-primary">Request a meeting</Link><Link to="/public/status" className="hover:text-primary">Check status</Link><Link to="/" className="hover:text-primary">Staff sign-in</Link><span className="ml-auto">Accessible to GIGW / WCAG 2.1 AA (target)</span></div>
-      </footer>
-    </div>
-  );
-}
+import { PublicShell } from '@/components/layout/PublicChrome';
+import { fmtDateTime } from '@/lib/utils';
 
 export function PublicRequest() {
   const { t, lang } = useApp();
@@ -166,8 +142,8 @@ export function PublicStatus() {
         {res === null && <Card className="mt-6 p-6 text-center text-sm text-muted">No record found. Links expire after the visit — request an OTP at reception if needed.</Card>}
         {res && (
           <Card className="mt-6 overflow-hidden">
-            <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-6 text-white">
-              <p className="text-sm text-blue-100">{res.kind === 'token' ? 'Token' : 'Request'}</p>
+            <div className="bg-primary p-6 text-on-primary">
+              <p className="text-sm opacity-85">{res.kind === 'token' ? 'Token' : 'Request'}</p>
               <p className="font-mono text-5xl font-extrabold">{res.ref}</p>
             </div>
             <div className="space-y-4 p-6">

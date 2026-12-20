@@ -20,6 +20,7 @@ import type { CityNotice, NoticeArea, NoticeKind, NoticeSeverity, NoticeSource }
 import type { Lang } from '@/types';
 import { DemoNote, EmptyBlock, ErrorBlock, LastUpdated, LoadingBlock, PageTitle, fmtWhen, tapDanger, tapPrimary, tapSecondary, useT } from '@/components/officer';
 import { cn } from '@/lib/utils';
+import { PublicShell } from '@/components/layout/PublicChrome';
 
 const SEVERITY_TONE: Record<NoticeSeverity, string> = {
   severe: 'border-red-700/50 bg-red-50 text-red-900 dark:bg-red-950/40 dark:text-red-100',
@@ -72,7 +73,7 @@ export default function Mumbai({ publicView = false }: { publicView?: boolean })
         <div role="group" aria-label={t('fieldKind')} className="flex flex-wrap gap-2">
           {(['all', ...NOTICE_KINDS] as const).map((k) => (
             <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
-              className={cn('inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-semibold', kind === k ? 'border-primary bg-primary text-white' : 'border-line bg-surface text-ink hover:bg-surface-2')}>
+              className={cn('inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-semibold', kind === k ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink hover:bg-surface-2')}>
               {k === 'all' ? t('kindAll') : t(`kinds.${k}` as StringKey)}
             </button>
           ))}
@@ -137,10 +138,10 @@ export default function Mumbai({ publicView = false }: { publicView?: boolean })
 export function PublicMumbai() {
   const { t } = useT();
   return (
-    <div className="min-h-screen bg-bg px-4 py-6 sm:px-6">
-      <p className="mx-auto mb-2 max-w-4xl text-sm font-semibold uppercase tracking-wide text-muted">{t('publicBoard')}</p>
+    <PublicShell wide>
+      <p className="mx-auto mb-2 max-w-4xl text-sm font-semibold text-muted">{t('publicBoard')}</p>
       <Mumbai publicView />
-    </div>
+    </PublicShell>
   );
 }
 

@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Lock, CalendarCheck2, ListChecks, BellOff, Globe, Ticket, Eye, EyeOff, LogIn, MonitorSmartphone, Info } from 'lucide-react';
+import { ArrowLeft, Lock, Globe, Ticket, Eye, EyeOff, Loader2, LogIn, MonitorSmartphone, Info } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { ROLE_META } from '@/config/navigation';
 import { ACCOUNT_USERNAMES } from '@/config/accounts';
-import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
+import { useApi } from '@/services/useApi';
+import { officeApi } from '@/services/officeApi';
+import { CityScene, rainWarningIn, sceneIsDark, sceneSky, useKolkataPeriod } from '@/components/CityScene';
+import { BrandMark } from '@/components/layout/PublicChrome';
+import { tFront } from '@/i18n/frontStrings';
 import { BackendStatusPill } from '@/components/BackendStatus';
 import { ApiError, USE_MOCK, http } from '@/services/http';
 import { db } from '@/data/mockDb';
@@ -34,6 +38,10 @@ export default function SignIn() {
   );
   const passwordRef = useRef<HTMLInputElement>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
+  const period = useKolkataPeriod();
+  const darkSky = sceneIsDark(period);
+  const { data: notices } = useApi(() => officeApi.notices.list(), []);
+  const rain = rainWarningIn(notices?.notices);
 
   useEffect(() => { if (session) nav(ROLE_META[session.user.role].home, { replace: true }); }, [session, nav]);
 
@@ -73,40 +81,20 @@ export default function SignIn() {
 
   return (
     <div className="grid min-h-full lg:grid-cols-[1.1fr_1fr]">
-      {/* Brand panel (wide screens only) */}
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-navy-900 via-[#0E2A5C] to-navy-800 p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col xl:p-12">
-        <div className="bg-grid absolute inset-0 opacity-60" />
-        <div className="relative flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 shadow-lg shadow-blue-900/50">
-            <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden><path d="M32 10 52 52H41.5L32 31 22.5 52H12Z" fill="#fff" /><circle cx="32" cy="45" r="4.5" fill="#F59E0B" /></svg>
-          </div>
-          <div>
-            <p className="text-lg font-extrabold tracking-tight">AASIOM Command OS</p>
-            <p className="text-xs text-blue-200/70">{t('panelOffice')}</p>
-          </div>
+      {/* City panel (wide screens only) */}
+      <div className="relative hidden overflow-hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col" style={{ background: sceneSky(period, rain) }}>
+        <div className={cn('relative z-10 flex-none p-10 xl:p-12', darkSky ? 'text-[#FFF8EC]' : 'text-[#14223D]')}>
+          <Link to="/" className="inline-flex items-center gap-3 rounded-xl">
+            <BrandMark />
+            <span>
+              <span className="block font-display text-lg font-bold leading-tight">AASIOM Command OS</span>
+              <span className="block text-sm opacity-85">{t('panelOffice')}</span>
+            </span>
+          </Link>
+          <p className="mt-10 max-w-xl font-display text-4xl font-bold leading-[1.1] 2xl:text-5xl">{t('panelTitle')}</p>
+          <p className="mt-4 max-w-lg text-base leading-relaxed opacity-90">{t('panelBody')}</p>
         </div>
-        <div className="relative mt-auto max-w-lg">
-          <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight 2xl:text-5xl">{t('panelTitle')}</h1>
-          <p className="mt-4 text-[15px] leading-relaxed text-blue-100/80">{t('panelBody')}</p>
-          <div className="mt-8 grid grid-cols-2 gap-3">
-            {[
-              [CalendarCheck2, t('panelCalendar'), t('panelCalendarSub')],
-              [ListChecks, t('panelLedger'), t('panelLedgerSub')],
-              [BellOff, t('panelPeace'), t('panelPeaceSub')],
-              [ShieldCheck, t('panelAudit'), t('panelAuditSub')],
-            ].map(([I, title, d]) => {
-              const Icon = I as typeof Lock;
-              return (
-                <div key={title as string} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                  <Icon className="h-5 w-5 text-blue-300" aria-hidden />
-                  <p className="mt-2 text-sm font-semibold">{title as string}</p>
-                  <p className="mt-0.5 text-xs text-blue-100/60">{d as string}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <p className="relative mt-8 text-xs text-blue-200/70">{t('panelFoot')}</p>
+        <CityScene period={period} rain={rain} className="-mt-24 min-h-0 w-full flex-1" />
       </div>
 
       {/* Form panel */}
@@ -124,18 +112,28 @@ export default function SignIn() {
 
         <div className="flex flex-1 justify-center px-4 py-8 sm:items-center sm:p-10">
           <div className="w-full min-w-0 max-w-md">
+            <Link to="/" className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-primary underline-offset-4 hover:underline">
+              <ArrowLeft className="h-4 w-4" aria-hidden />{tFront('backToFront', lang)}
+            </Link>
+            <Link to="/" className="mb-6 flex items-center gap-3 lg:hidden">
+              <BrandMark />
+              <span className="min-w-0">
+                <span className="block font-display text-lg font-bold leading-tight text-ink">AASIOM Command OS</span>
+                <span className="block text-sm text-muted">{t('panelOffice')}</span>
+              </span>
+            </Link>
             {/* Language choice, always visible */}
             <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label={t('language')}>
               <span className="mr-1 text-sm font-semibold text-muted">{t('language')}</span>
               {(['en', 'mr', 'hi'] as Lang[]).map((l) => (
                 <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} lang={l}
-                  className={cn('min-h-[44px] rounded-lg border px-4 text-base font-semibold transition', lang === l ? 'border-primary bg-primary text-white' : 'border-line bg-surface text-ink hover:border-primary/50')}>
+                  className={cn('min-h-[44px] rounded-lg border px-4 text-base font-semibold transition', lang === l ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink hover:border-primary/50')}>
                   {LANG_LABEL[l]}
                 </button>
               ))}
             </div>
 
-            <h2 className="text-3xl font-bold tracking-tight">{t('title')}</h2>
+            <h1 className="text-4xl font-bold text-ink">{t('title')}</h1>
             <p className="mt-2 text-base text-muted">{t('lead')}</p>
 
             {USE_MOCK && (
@@ -173,7 +171,9 @@ export default function SignIn() {
 
               {error && <p id="signin-error" role="alert" className="rounded-lg bg-red-500/10 px-3 py-2.5 text-base font-medium text-danger">{error}</p>}
 
-              <Button type="submit" className="min-h-[52px] w-full text-base" size="lg" loading={busy} icon={LogIn}>{busy ? t('signingIn') : t('submit')}</Button>
+              <button type="submit" className="clay-btn w-full" disabled={busy}>
+                {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <LogIn className="h-5 w-5" aria-hidden />}{busy ? t('signingIn') : t('submit')}
+              </button>
             </form>
 
             {demo.known && !demo.on && !USE_MOCK && (
@@ -182,7 +182,7 @@ export default function SignIn() {
 
             {demo.on && demo.accounts.length > 0 && (
               <section className="mt-8 border-t border-line pt-6" aria-labelledby="demo-accounts">
-                <h3 id="demo-accounts" className="text-base font-bold">{t('demoTitle')}</h3>
+                <h2 id="demo-accounts" className="font-sans text-base font-bold">{t('demoTitle')}</h2>
                 <p className="mt-1 text-sm text-muted">{USE_MOCK ? t('previewBody') : t('demoHint')}</p>
                 <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {demo.accounts.map((a) => (
