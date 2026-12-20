@@ -88,4 +88,4 @@ Each page header shows its **screen ID** (e.g. `SCR-22`) and **planned release**
 - The Private app is a separate environment. In production it needs its own service, identity and keys.
 
 ## Tech stack
-React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · React Router 6 · Recharts · lucide-react icons · tailwind-merge.
+React 18 · TypeScript · Vite 6 · Tailwind CSS 3 · React Router 7 · Recharts · lucide-react icons · tailwind-merge.

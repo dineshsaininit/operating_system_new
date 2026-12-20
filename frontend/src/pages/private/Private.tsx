@@ -183,13 +183,13 @@ export function Liabilities() {
 
 export function Vault() {
   const { data, loading } = useApi(() => api.private.vault());
-  const { run, toast } = useToast();
+  const { toast } = useToast();
   const [open, setOpen] = useState<string | null>(null);
   const [decrypting, setDecrypting] = useState<string | null>(null);
   const folder = data?.find((f) => f.id === open);
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Document vault" subtitle="Encrypted on this device before upload. The server only ever stores ciphertext." screen="SCR-50" release="PT" env="private" />
+      <PageHeader title="Document vault" subtitle="Read-only. Uploads are switched off." screen="SCR-50" release="PT" env="private" />
       {loading ? <Card><SkeletonList /></Card> : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {data!.map((f) => (
@@ -199,9 +199,9 @@ export function Vault() {
           ))}
         </div>
       )}
-      <Modal open={!!folder} onClose={() => setOpen(null)} title={folder?.name ?? ''} subtitle="Client-side encrypted" size="lg"
-        footer={<label className="cursor-pointer"><span className="inline-flex h-10 items-center gap-2 rounded-lg bg-priv px-4 text-sm font-semibold text-white"><Plus className="h-4 w-4" />Add document</span><input type="file" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file && folder) run(api.private.addVaultFile(folder.id, file.name, Math.round(file.size / 1000)), 'Encrypted and stored', 'Key never leaves this device'); }} /></label>}>
-        <div className="divide-y divide-line">
+      <Modal open={!!folder} onClose={() => setOpen(null)} title={folder?.name ?? ''} subtitle="Read-only" size="lg">
+        <InfoNote tone="purple" icon={Info}>Uploads are switched off. You cannot add documents from this app.</InfoNote>
+        <div className="mt-2 divide-y divide-line">
           {folder?.files.map((x) => (
             <div key={x.name} className="flex items-center gap-3 py-3">
               <FileText className="h-5 w-5 text-muted" /><div className="flex-1"><p className="text-sm font-medium">{x.name}</p><p className="text-xs text-muted">{x.sizeKb} KB · added {fmtDate(x.addedAt)}</p></div>

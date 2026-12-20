@@ -71,4 +71,6 @@ Headless Chrome emulating a 360 x 800 touch phone, production build, synthetic d
 - On Users & roles, the icons overlap the labels in the three summary cards.
 - Wide tables (request inbox, queue, audit log) scroll sideways inside their own card.
 
+Fixed after this baseline was recorded (`boss/open-fixes`): both layout faults above, and the frontend `npm audit` findings (now 0).
+
 Not covered: real phones, Safari, Marathi and Hindi on every screen, detail pages opened from a list, submitting forms, and screen readers.
