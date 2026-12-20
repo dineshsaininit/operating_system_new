@@ -28,7 +28,7 @@ const providers = () => [
   { name: 'groq', key: config.ai.groqKey, model: config.ai.groqModel, call: callGroq },
   { name: 'gemini', key: config.ai.geminiKey, model: config.ai.geminiModel, call: callGemini },
   { name: 'mistral', key: config.ai.mistralKey, model: config.ai.mistralModel, call: callMistral },
-].filter((p) => p.key);
+].filter((p) => config.ai.externalProviders && p.key);
 
 const signal = () => AbortSignal.timeout(config.ai.timeoutMs);
 
@@ -98,7 +98,7 @@ ai.post('/ai/chat', allow(...R.EXEC_PA), async (req, res) => {
   }
 
   const list = providers();
-  if (!list.length) fail(503, 'No AI provider key configured on the server');
+  if (!list.length) fail(503, config.ai.externalProviders ? 'No AI provider key configured on the server' : 'External AI providers are disabled on this server (AI_EXTERNAL_PROVIDERS)');
 
   const t = Math.min(1, Math.max(0, Number.isFinite(temperature) ? Number(temperature) : 0.3));
   const withPolicy: ChatMsg[] = [{ role: 'system', content: SERVER_GUARDRAIL }, ...msgs];

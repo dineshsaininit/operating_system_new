@@ -1,9 +1,9 @@
 /**
  * Private Wealth & Life OS (SCR-46–53) — a separate service.
  *  - Its own store (private.json) and its own session table: official tokens are not recognised here.
- *  - It never reads official stores. Its ONLY outbound effect is an opaque `Busy` block on the official
- *    calendar (start/end only — no title, attendees or category), via projectBusy/removeBusy.
- *  - Vault: the server stores ciphertext only. In this demo only file metadata is posted.
+ *  - It never reads or writes official stores. The earlier Busy projection into the official calendar
+ *    was removed (BOSS v2: no private calendar projection, including the demo Busy write).
+ *  - Vault uploads are disabled: owner documents belong in a separate owner-controlled client (BOSS v2 V-series).
  * In production, run this router as its own process with its own identity provider and keys.
  */
 import { Router } from 'express';
@@ -11,7 +11,7 @@ import type { Expense, FamilyEvent, Holding } from '../../../frontend/src/types/
 import { attachPrivateSession, allow, PRIVATE_ROLE } from '../auth.js';
 import { find } from '../domain.js';
 import { fail, requireFields } from '../errors.js';
-import { db, pdb, save, savePrivate } from '../store.js';
+import { pdb, savePrivate } from '../store.js';
 import { now, uid } from '../util.js';
 
 export const priv = Router();
@@ -20,19 +20,6 @@ priv.use(attachPrivateSession, allow(PRIVATE_ROLE));
 priv.use((req, res, next) => { res.on('finish', () => { if (req.method !== 'GET' && res.statusCode < 500) savePrivate(); }); next(); });
 
 const p = () => pdb();
-const blockId = (familyEventId: string) => `EV-P-${familyEventId}`;
-
-/** The one-way projection into the official calendar. Writes start/end only. */
-function projectBusy(fe: FamilyEvent) {
-  const cal = db().calendar;
-  if (!cal.some((c) => c.id === blockId(fe.id))) cal.push({ id: blockId(fe.id), title: 'Busy', type: 'busy', start: fe.start, end: fe.end });
-  save();
-}
-function removeBusy(fe: FamilyEvent) {
-  // Also removes seed-era blocks that were created before ids were linked (same window, type busy).
-  db().calendar = db().calendar.filter((c) => c.id !== blockId(fe.id) && !(c.type === 'busy' && c.start === fe.start && c.end === fe.end));
-  save();
-}
 
 priv.get('/dashboard', (_req, res) => { res.json({ dues: p().privateDues, holdings: p().holdings, liabilities: p().liabilities }); });
 
@@ -52,13 +39,8 @@ priv.post('/holdings', (req, res) => {
 priv.get('/liabilities', (_req, res) => { res.json({ loans: p().liabilities, policies: p().policies }); });
 
 priv.get('/vault', (_req, res) => { res.json(p().vault); });
-priv.post('/vault/:id/files', (req, res) => {
-  const f = find(p().vault, req.params.id, 'Folder');
-  requireFields(req.body, 'name');
-  const sizeKb = Math.max(0, Number(req.body.sizeKb) || 0);
-  const file = { name: String(req.body.name).slice(0, 200), sizeKb, addedAt: now() };
-  f.files.push(file);
-  res.status(201).json(file);
+priv.post('/vault/:id/files', () => {
+  fail(410, 'Vault uploads are disabled. Owner documents stay in the separate owner-controlled vault client.');
 });
 
 priv.get('/family-events', (_req, res) => { res.json(p().familyEvents); });
@@ -68,13 +50,11 @@ priv.post('/family-events', (req, res) => {
   if (isNaN(+new Date(b.start)) || isNaN(+new Date(b.end)) || new Date(b.end) <= new Date(b.start)) fail(422, 'start/end must be ISO-8601 and end after start');
   const fe: FamilyEvent = { id: uid('FE'), title: String(b.title), start: b.start, end: b.end, blockWork: !!b.blockWork, who: String(b.who || 'Self') };
   p().familyEvents.push(fe);
-  if (fe.blockWork) projectBusy(fe);
   res.status(201).json(fe);
 });
 priv.post('/family-events/:id/toggle-block', (req, res) => {
   const fe = find(p().familyEvents, req.params.id, 'Event');
   fe.blockWork = !fe.blockWork;
-  if (fe.blockWork) projectBusy(fe); else removeBusy(fe);
   res.json(fe);
 });
 

@@ -18,11 +18,12 @@ export interface ChatMsg { role: 'system' | 'user' | 'assistant'; content: strin
 export interface AiResult { text: string; provider: string; model: string }
 
 const env = import.meta.env;
-const KEYS = {
+// Browser-side keys are read only by the local dev server, so a production bundle never carries them.
+const KEYS: { groq?: string; gemini?: string; mistral?: string } = env.DEV ? {
   groq: env.VITE_GROQ_API_KEY as string | undefined,
   gemini: env.VITE_GOOGLE_API_KEY as string | undefined,
   mistral: env.VITE_MISTRAL_API_KEY as string | undefined,
-};
+} : {};
 const MODELS = {
   groq: (env.VITE_GROQ_MODEL as string) || 'openai/gpt-oss-120b',
   gemini: (env.VITE_GEMINI_MODEL as string) || 'gemini-flash-latest',
@@ -36,7 +37,8 @@ export async function refreshAiStatus() {
   try { serverAiConfigured = (await http<{ configured: boolean }>('GET', '/ai/status')).configured; } catch { serverAiConfigured = false; }
 }
 
-export const aiConfigured = () => (USE_MOCK ? !!(KEYS.groq || KEYS.gemini || KEYS.mistral) : serverAiConfigured);
+// Direct browser calls to providers would put keys in the bundle, so they are allowed only in a local dev server.
+export const aiConfigured = () => (USE_MOCK ? import.meta.env.DEV && !!(KEYS.groq || KEYS.gemini || KEYS.mistral) : serverAiConfigured);
 export const aiEnabled = () => db.config.aiEnabled && aiConfigured();
 
 const PROHIBITED = /\b(sanction|sign (the|this)|approve (the )?(expenditure|payment|bill)|demolition order|penalt(y|ies) order|enforcement order|issue (an? )?order|quasi[- ]judicial|override (the )?officer)\b/i;
@@ -123,6 +125,9 @@ export async function aiChat(messages: ChatMsg[], feature: string, temperature =
 
 /** Compact snapshot of synthetic office data that grounds the assistant's answers. */
 export function officeContext(): string {
+  // BOSS v2 A02: no raw office context goes to external models. Only the in-browser synthetic mock, in a local
+  // dev server, may still ground on its own fake data. Authorized server-side retrieval replaces this later.
+  if (!USE_MOCK || !import.meta.env.DEV) return 'Not provided: office records are not sent to external AI models.';
   const open = db.tasks.filter((t) => !['closed', 'cancelled', 'verified'].includes(t.state));
   const today = new Date().toDateString();
   return JSON.stringify({

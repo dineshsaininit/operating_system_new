@@ -12,6 +12,7 @@ import type { Server } from 'node:http';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'aasiom-test-'));
 process.env.DATA_DIR = dir;
+process.env.DEMO_MODE = 'true'; // the suite signs in with the simulated role-only sign-in
 process.env.GROQ_API_KEY = ''; process.env.GOOGLE_API_KEY = ''; process.env.MISTRAL_API_KEY = '';
 
 const { initStores, db } = await import('../src/store.js');
@@ -219,17 +220,19 @@ describe('private environment isolation', () => {
     assert.equal((await as(PRIVATE).get('/tasks')).status, 401);
     assert.equal((await as(PRIVATE).get('/private/dashboard')).status, 200);
   });
-  it('blockWork projects only an opaque Busy block into the official calendar', async () => {
+  it('private events never write to the official calendar, even with blockWork', async () => {
     const start = new Date(Date.now() + 9 * 86400000).toISOString();
     const end = new Date(Date.now() + 9 * 86400000 + 3600000).toISOString();
+    const before = JSON.stringify((await as(EXEC).get('/calendar')).body);
     const fe = await as(PRIVATE).post('/private/family-events', { title: 'Secret thing', start, end, blockWork: true, who: 'Self' });
-    const cal = (await as(EXEC).get('/calendar')).body as { title: string; start: string }[];
-    const block = cal.find((e) => e.start === start)!;
-    assert.deepEqual(Object.keys(block).sort(), ['end', 'id', 'start', 'title', 'type']);
-    assert.equal(block.title, 'Busy');
-    assert.ok(!JSON.stringify(cal).includes('Secret thing'));
+    assert.equal(fe.status, 201);
+    assert.equal(JSON.stringify((await as(EXEC).get('/calendar')).body), before);
     await as(PRIVATE).post(`/private/family-events/${fe.body.id}/toggle-block`);
-    assert.ok(!(await as(EXEC).get('/calendar')).body.some((e: { start: string }) => e.start === start));
+    assert.equal(JSON.stringify((await as(EXEC).get('/calendar')).body), before);
+  });
+  it('vault uploads are disabled (410)', async () => {
+    const folders = (await as(PRIVATE).get('/private/vault')).body as { id: string }[];
+    assert.equal((await as(PRIVATE).post(`/private/vault/${folders[0].id}/files`, { name: 'deed.pdf', sizeKb: 10 })).status, 410);
   });
 });
 
