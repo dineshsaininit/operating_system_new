@@ -17,12 +17,25 @@ export const config = {
   /** Comma-separated list of browser origins allowed to call the API with credentials. */
   corsOrigins: (env.CORS_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173').split(',').map((s) => s.trim()).filter(Boolean),
   /**
-   * Demo mode: enables the role-only sign-in and POST /demo/reset. Off unless DEMO_MODE is set
-   * (BOSS v2: remove simulated sign-in and demo storage before any data source). Local synthetic use only.
+   * Demo mode: the seeded synthetic accounts sign in with the shared demo password (DEMO_PASSWORD, or one
+   * generated into the data dir), and POST /demo/reset exists. Off unless DEMO_MODE is set. Synthetic data only.
    */
   demoMode: bool(env.DEMO_MODE, false),
+  /** Shared password for the demo accounts (demo mode only). Read once at start: a change needs a restart. */
+  demoPassword: env.DEMO_PASSWORD || '',
   sessionTtlHours: Number(env.SESSION_TTL_HOURS || 12),
-  cookieSecure: bool(env.COOKIE_SECURE, false),
+  /**
+   * Session cookie `Secure` flag. `true` / `false` force it. Unset or `auto`: in demo mode it follows the request
+   * (Secure over https, plain over http so phones on the office Wi-Fi can sign in); outside demo mode always Secure.
+   */
+  cookieSecure: (!env.COOKIE_SECURE || /^auto$/i.test(env.COOKIE_SECURE) ? 'auto' : bool(env.COOKIE_SECURE, true)) as boolean | 'auto',
+  /** Failed sign-in limits: per username and per client address, inside a rolling window, then a temporary lockout. */
+  signIn: {
+    maxFailuresPerUser: Number(env.SIGNIN_MAX_FAILURES || 5),
+    maxFailuresPerClient: Number(env.SIGNIN_MAX_FAILURES_PER_CLIENT || 20),
+    windowSeconds: Number(env.SIGNIN_WINDOW_SECONDS || 15 * 60),
+    lockSeconds: Number(env.SIGNIN_LOCK_SECONDS || 15 * 60),
+  },
   /** Express 'trust proxy'. Behind a host's load balancer (e.g. Render) set TRUST_PROXY=1 so req.ip is the real client. */
   trustProxy: env.TRUST_PROXY ? (/^\d+$/.test(env.TRUST_PROXY) ? Number(env.TRUST_PROXY) : env.TRUST_PROXY) : 'loopback',
   ai: {

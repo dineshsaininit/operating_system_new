@@ -2,7 +2,7 @@
 import { Router, type Request } from 'express';
 import type { CalendarEvent, QueueEntry, RoleId } from '../../../frontend/src/types/index.js';
 import { audit } from '../audit.js';
-import { COOKIE, R, actorOf, allow, createSession, destroySession, roleOf, tokenOf } from '../auth.js';
+import { COOKIE, R, actorOf, allow, cookieSecure, destroySession, roleOf, signInWithPassword, tokenOf } from '../auth.js';
 import { config } from '../config.js';
 import { addDecide, find, notify, recordApproval, resolveDecide } from '../domain.js';
 import { fail, requireFields } from '../errors.js';
@@ -13,24 +13,19 @@ export const front = Router();
 const q = () => db();
 
 // ───────────── Auth & account (SCR-01, SCR-59) ─────────────
-front.post('/auth/sign-in', (req, res) => {
-  // Role-only sign-in is a simulation. It is available only in local demo mode until a real identity provider lands.
-  if (!config.demoMode) fail(501, 'Simulated sign-in is disabled. Configure an identity provider, or set DEMO_MODE=true for a local synthetic demo.');
-  requireFields(req.body, 'role');
-  const role = req.body.role as RoleId;
-  const deviceName = String(req.body.deviceName || 'Unnamed device').slice(0, 80);
-  const s = createSession(role, deviceName);
-  // Private-environment sign-ins are not written to the official ledger (separate environment, ARC-04).
-  if (role !== 'ROLE-11') audit({ name: s.user.name, role }, 'auth.sign_in', deviceName);
-  res.cookie(COOKIE, s.token, { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, maxAge: config.sessionTtlHours * 3600_000, path: '/' });
+front.post('/auth/sign-in', async (req, res) => {
+  // Username + password. The role comes from the user record; anything else in the body is ignored.
+  const s = await signInWithPassword(req, res);
+  res.cookie(COOKIE, s.token, { httpOnly: true, sameSite: 'lax', secure: cookieSecure(req), maxAge: config.sessionTtlHours * 3600_000, path: '/' });
   const { lastSeenAt: _l, expiresAt: _e, ...session } = s;
   res.json(session);
 });
 
 front.post('/auth/sign-out', (req, res) => {
-  if (req.session) audit(actorOf(req), 'auth.sign_out', 'session');
+  // Private-environment sessions are not written to the official ledger (ARC-04).
+  if (req.session && req.session.user.role !== 'ROLE-11') audit(actorOf(req), 'auth.sign_out', 'session');
   destroySession(tokenOf(req));
-  res.clearCookie(COOKIE, { path: '/' });
+  res.clearCookie(COOKIE, { path: '/', httpOnly: true, sameSite: 'lax', secure: cookieSecure(req) });
   res.status(204).end();
 });
 

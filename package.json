@@ -14,8 +14,10 @@
     "dev:backend": "npm --prefix backend run dev",
     "test": "npm --prefix backend test",
     "typecheck": "npm --prefix frontend run typecheck && npm --prefix backend run typecheck",
-    "build": "npm --prefix frontend run build",
+    "build": "node scripts/build.mjs",
     "start": "npm --prefix backend start",
-    "seed": "npm --prefix backend run seed"
+    "demo": "node scripts/demo.mjs",
+    "seed": "npm --prefix backend run seed",
+    "set-password": "npm --prefix backend run set-password --"
   }
 }

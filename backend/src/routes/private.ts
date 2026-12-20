@@ -38,10 +38,8 @@ priv.post('/holdings', (req, res) => {
 
 priv.get('/liabilities', (_req, res) => { res.json({ loans: p().liabilities, policies: p().policies }); });
 
+// Read-only folder list, used by the Document vault screen (SCR-50). There is no upload route.
 priv.get('/vault', (_req, res) => { res.json(p().vault); });
-priv.post('/vault/:id/files', () => {
-  fail(410, 'Vault uploads are disabled. Owner documents stay in the separate owner-controlled vault client.');
-});
 
 priv.get('/family-events', (_req, res) => { res.json(p().familyEvents); });
 priv.post('/family-events', (req, res) => {

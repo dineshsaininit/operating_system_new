@@ -13,21 +13,20 @@ import type { Server } from 'node:http';
 const dir = mkdtempSync(path.join(tmpdir(), 'aasiom-officer-'));
 process.env.DATA_DIR = dir;
 process.env.DEMO_MODE = 'true';
+process.env.DEMO_PASSWORD = 'suite-demo-password';
 process.env.GROQ_API_KEY = ''; process.env.GOOGLE_API_KEY = ''; process.env.MISTRAL_API_KEY = '';
 
 const { initStores, db } = await import('../src/store.js');
 const { createApp } = await import('../src/app.js');
+const { usernameOf } = await import('../../frontend/src/config/accounts.js');
 
 let server: Server;
 let base = '';
 const tokens: Record<string, string> = {};
 
-/**
- * The ONLY place this file signs in. The sign-in method is moving from role-only to password in another branch:
- * when it lands, change this helper and nothing else.
- */
+/** Signs in the seeded account that holds `role`. */
 async function signIn(role: string): Promise<string> {
-  const r = await call('POST', '/auth/sign-in', { role, deviceName: 'Officer screens test' });
+  const r = await call('POST', '/auth/sign-in', { username: usernameOf(db().users.find((u) => u.role === role && u.status === 'active')!), password: 'suite-demo-password' });
   assert.equal(r.status, 200, `sign-in ${role}`);
   return r.body.token as string;
 }
