@@ -50,7 +50,7 @@ export function PeaceModeSettings() {
                 <div className="flex gap-1 rounded-lg bg-surface-2 p-1 ring-1 ring-line">
                   {(['interrupt', 'normal', 'digest'] as Tier[]).map((t) => (
                     <button key={t} disabled={c.fixed} onClick={() => setP({ ...p, categories: p.categories.map((x, j) => (j === i ? { ...x, tier: t } : x)) })}
-                      className={cn('rounded-md px-2.5 py-1 text-xs font-semibold capitalize disabled:cursor-not-allowed', c.tier === t ? (t === 'interrupt' ? 'bg-danger text-white' : t === 'normal' ? 'bg-primary text-white' : 'bg-slate-500 text-white') : 'text-muted')}>{t}</button>
+                      className={cn('rounded-md px-2.5 py-1 text-xs font-semibold capitalize disabled:cursor-not-allowed', c.tier === t ? (t === 'interrupt' ? 'bg-danger text-white' : t === 'normal' ? 'bg-primary text-on-primary' : 'bg-slate-500 text-white') : 'text-muted')}>{t}</button>
                   ))}
                 </div>
               </div>

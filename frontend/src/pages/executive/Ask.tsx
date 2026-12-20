@@ -104,10 +104,10 @@ export default function Ask() {
             <div className="mx-auto max-w-3xl space-y-5">
               {msgs.map((m, i) => (
                 <div key={i} className={cn('flex gap-3', m.role === 'user' && 'flex-row-reverse')}>
-                  <div className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', m.role === 'user' ? 'bg-primary text-white' : m.refused ? 'bg-red-500/10 text-danger' : 'bg-gradient-to-br from-orange-400 to-amber-500 text-white')}>
+                  <div className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', m.role === 'user' ? 'bg-primary text-on-primary' : m.refused ? 'bg-red-500/10 text-danger' : 'bg-gradient-to-br from-orange-400 to-amber-500 text-white')}>
                     {m.role === 'user' ? <User2 className="h-4 w-4" /> : m.refused ? <ShieldAlert className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                   </div>
-                  <div className={cn('max-w-[85%] animate-fade-up rounded-2xl px-4 py-3 text-sm leading-relaxed', m.role === 'user' ? 'rounded-tr-sm bg-primary text-white' : 'rounded-tl-sm bg-surface-2 ring-1 ring-line')}>
+                  <div className={cn('max-w-[85%] animate-fade-up rounded-2xl px-4 py-3 text-sm leading-relaxed', m.role === 'user' ? 'rounded-tr-sm bg-primary text-on-primary' : 'rounded-tl-sm bg-surface-2 ring-1 ring-line')}>
                     {m.role === 'assistant' ? <Markdown text={m.content} /> : <div className="whitespace-pre-wrap">{m.content}</div>}
                     {m.role === 'assistant' && (
                       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-2.5">

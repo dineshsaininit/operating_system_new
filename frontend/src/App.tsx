@@ -4,7 +4,9 @@ import { Loader2 } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { ROLE_META, canAccess } from '@/config/navigation';
 import AppShell from '@/components/layout/AppShell';
-import SignIn from '@/pages/auth/SignIn';
+
+const SignIn = lazy(() => import('@/pages/auth/SignIn'));
+const Front = lazy(() => import('@/pages/public/Front'));
 
 // Code-split by area so each role downloads only what it uses.
 const named = <M extends Record<string, unknown>>(loader: () => Promise<M>, key: keyof M) =>
@@ -101,7 +103,7 @@ function PageLoader() {
 function Guard({ children }: { children: ReactNode }) {
   const { session } = useApp();
   const loc = useLocation();
-  if (!session) return <Navigate to="/" replace state={{ from: loc.pathname }} />;
+  if (!session) return <Navigate to="/signin" replace state={{ from: loc.pathname }} />;
   if (session.user.role === 'ROLE-11') return <Navigate to="/private" replace />;
   if (!canAccess(session.user.role, loc.pathname)) return <AccessDenied />;
   return <>{children}</>;
@@ -109,7 +111,7 @@ function Guard({ children }: { children: ReactNode }) {
 
 function PrivateGuard({ children }: { children: ReactNode }) {
   const { session } = useApp();
-  if (!session) return <Navigate to="/" replace />;
+  if (!session) return <Navigate to="/signin" replace />;
   if (session.user.role !== 'ROLE-11') return <Navigate to="/denied" replace />; // official accounts can never open the Private app
   return <>{children}</>;
 }
@@ -121,7 +123,8 @@ export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        <Route path="/" element={session ? <Navigate to={ROLE_META[session.user.role].home} replace /> : <SignIn />} />
+        <Route path="/" element={session ? <Navigate to={ROLE_META[session.user.role].home} replace /> : <Front />} />
+        <Route path="/signin" element={session ? <Navigate to={ROLE_META[session.user.role].home} replace /> : <SignIn />} />
 
         {/* Public (ROLE-12) — no sign-in */}
         <Route path="/public/request" element={<PublicRequest />} />
@@ -141,7 +144,7 @@ export default function App() {
         </Route>
 
         {/* Official app */}
-        <Route element={session ? <AppShell /> : <Navigate to="/" replace />}>
+        <Route element={session ? <AppShell /> : <Navigate to="/signin" replace />}>
           <Route path="/exec/today" element={<Guard><S><Today /></S></Guard>} />
           <Route path="/exec/cases" element={<Guard><S><CasesList /></S></Guard>} />
           <Route path="/exec/cases/:id" element={<Guard><S><CaseDetail /></S></Guard>} />

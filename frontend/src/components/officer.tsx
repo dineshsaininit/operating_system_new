@@ -91,7 +91,7 @@ export function PageTitle({ title, subtitle, right }: { title: ReactNode; subtit
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="break-words text-2xl font-bold tracking-tight text-ink">{title}</h1>
+        <h1 className="break-words text-3xl font-bold leading-tight text-ink">{title}</h1>
         {subtitle && <div className="mt-1 text-base text-muted">{subtitle}</div>}
       </div>
       {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
@@ -99,8 +99,8 @@ export function PageTitle({ title, subtitle, right }: { title: ReactNode; subtit
   );
 }
 
-/** Large tap target link-button styles (>= 44 px at 100 % text). */
-export const tap = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition focus-visible:outline-2';
-export const tapPrimary = cn(tap, 'bg-primary text-white hover:brightness-110 disabled:opacity-50');
+/** Tap targets: main actions are 56 px clay buttons, secondary ones at least 48 px. Always with a word. */
+export const tap = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition focus-visible:outline-2';
+export const tapPrimary = 'clay-btn';
 export const tapSecondary = cn(tap, 'border border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-50');
-export const tapDanger = cn(tap, 'border border-danger/40 bg-surface text-danger hover:bg-red-500/10 disabled:opacity-50');
+export const tapDanger = cn(tap, 'min-h-14 border-2 border-danger/50 bg-surface px-5 text-danger hover:bg-red-500/10 disabled:opacity-50');

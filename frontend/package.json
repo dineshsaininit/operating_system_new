@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/anek-devanagari": "5.3.1",
     "@fontsource/inter": "5.3.2",
     "@fontsource/jetbrains-mono": "5.3.1",
     "@fontsource/noto-sans-devanagari": "5.3.2",

@@ -9,6 +9,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        display: ['Anek Devanagari Variable', 'Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
       },
       colors: {
         bg: v('bg'),
@@ -19,6 +20,8 @@ export default {
         muted: v('muted'),
         primary: v('primary'),
         'primary-soft': v('primary-soft'),
+        'on-primary': v('on-primary'),
+        brass: v('brass'),
         exec: v('exec'),
         gov: v('gov'),
         priv: v('priv'),
@@ -29,8 +32,8 @@ export default {
         navy: { 900: '#07142A', 800: '#0B1D3A', 700: '#112A52', 600: '#1A3A6B' },
       },
       boxShadow: {
-        card: '0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06)',
-        lift: '0 10px 30px -10px rgb(15 23 42 / 0.25)',
+        card: '0 1px 2px rgb(60 44 20 / 0.05), 0 1px 3px rgb(60 44 20 / 0.07)',
+        lift: '0 10px 30px -10px rgb(60 44 20 / 0.28)',
         glow: '0 0 0 4px rgb(var(--primary) / 0.15)',
       },
       keyframes: {

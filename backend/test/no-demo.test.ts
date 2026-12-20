@@ -12,9 +12,10 @@ import type { Server } from 'node:http';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'aasiom-nodemo-'));
 process.env.DATA_DIR = dir;
-delete process.env.DEMO_MODE;
-delete process.env.AI_EXTERNAL_PROVIDERS;
-delete process.env.COOKIE_SECURE;
+// Empty, not deleted: a local backend/.env (npm run setup makes one with DEMO_MODE=true) fills in deleted names.
+process.env.DEMO_MODE = '';
+process.env.AI_EXTERNAL_PROVIDERS = '';
+process.env.COOKIE_SECURE = '';
 process.env.DEMO_PASSWORD = 'ignored-outside-demo-mode'; // must have no effect outside demo mode
 process.env.GROQ_API_KEY = 'set-but-not-allowed';
 
