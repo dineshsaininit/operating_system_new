@@ -22,6 +22,7 @@ import type {
   Task, TaskState, User, Visitor, AuditEvent, AIInteraction, StatutoryItem, Inspection, DakItem, Lang,
 } from '@/types';
 import { db, persistDb } from '@/data/mockDb';
+import { normalizeUsername, usernameOf } from '@/config/accounts';
 import { bus } from './bus';
 import { ApiError, USE_MOCK, http, setAuthToken } from './http';
 import { fakeHash, sleep, uid } from '@/lib/utils';
@@ -123,13 +124,15 @@ export const TASK_TRANSITIONS: Record<TaskState, TaskState[]> = {
 export const api = {
   // ── Auth (SCR-01, SCR-59) ──
   auth: {
-    signIn: (role: RoleId, deviceName: string) =>
-      call<Session>({ method: 'POST', path: '/auth/sign-in', body: { role, deviceName } }, () => {
-        const user = db.users.find((u) => u.role === role && u.status === 'active');
-        if (!user) fail(401, 'No active account for this role');
+    // Server: username + password, role from the user record. Mock (screen preview, no server): any non-empty password.
+    signIn: (username: string, password: string) =>
+      call<Session>({ method: 'POST', path: '/auth/sign-in', body: { username, password } }, () => {
+        const name = normalizeUsername(username);
+        const user = db.users.find((u) => usernameOf(u) === name && u.status === 'active');
+        if (!user || !password) fail(401, 'The username or password is not correct.');
         actor = { name: user.name, role: user.role };
-        audit('auth.sign_in', deviceName);
-        return { user, token: uid('TOK'), deviceName, signedInAt: new Date().toISOString() };
+        audit('auth.sign_in', 'Screen preview');
+        return { user, token: uid('TOK'), deviceName: 'Screen preview', signedInAt: new Date().toISOString() };
       }).then((s) => { actor = { name: s.user.name, role: s.user.role }; setAuthToken(s.token); if (s.user.role !== 'ROLE-11') primeFromServer(); return s; }),
     resume: (s: Session) => { actor = { name: s.user.name, role: s.user.role }; setAuthToken(s.token); if (s.user.role !== 'ROLE-11') primeFromServer(); },
     signOut: () => call<void>({ method: 'POST', path: '/auth/sign-out' }, () => { audit('auth.sign_out', 'session'); setAuthToken(null); }),
@@ -624,3 +627,6 @@ export const api = {
 };
 
 export type Api = typeof api;
+
+/** Plumbing reused by services/officeApi.ts (officer's screens), so both share one server/mock switch. */
+export const apiInternals = { call, audit, notify, fail, actor: () => actor };

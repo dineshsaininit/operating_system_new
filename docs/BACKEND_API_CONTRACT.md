@@ -47,7 +47,7 @@ The frontend hides buttons by role, but that is UX only. Enforce all of these se
 ### Auth & account (SCR-01, SCR-59)
 | Method | Path | Body → Response |
 |---|---|---|
-| POST | `/auth/sign-in` | `{ role, deviceName }` → `Session`. *(The demo picks a role. The real flow is credential → MFA/passkey → device binding.)* |
+| POST | `/auth/sign-in` | `{ username, password, deviceName? }` → `Session`; the role comes from the account. `401` (same body) for wrong password, unknown or deactivated account; `422` if a field is empty; `429` + `Retry-After` while locked out. |
 | POST | `/auth/sign-out` | → 204 |
 | GET | `/me/devices` | → `Device[]` |
 | DELETE | `/me/devices/:id` | → 204 |

@@ -128,7 +128,7 @@ export function DakIntake() {
     <div className="animate-fade-in">
       <PageHeader title="Dak intake" subtitle="Register and triage inward letters. Extraction is a suggestion — low confidence means manual entry." screen="SCR-26" release="P2" env="governance"
         actions={<Button icon={ScanLine} loading={scanning} onClick={() => { setScanning(true); setTimeout(() => { setScanning(false); toast('success', 'Letter scanned', 'OCR complete — review the extracted fields'); }, 1500); }}>Upload / scan</Button>} />
-      <AuthorizationBanner decision="DEC-008">OCR/AI on official documents needs approval (DEC-008). Shown here on synthetic letters.</AuthorizationBanner>
+      <AuthorizationBanner decision="DEC-008">OCR/AI on official documents needs approval. Shown here on synthetic letters.</AuthorizationBanner>
       {scanning && <Card className="mb-4 p-4"><p className="mb-2 flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin" />OCR in progress…</p><Progress value={65} /></Card>}
       <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
         <Card className="overflow-hidden">

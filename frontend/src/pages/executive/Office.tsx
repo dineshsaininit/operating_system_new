@@ -39,14 +39,14 @@ export function OfficeHub() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Office" subtitle="Every area of the office in one place. Areas without release or authorization explain why." screen="SCR-05" release="P0" env="executive" />
+      <PageHeader title="Office" subtitle="Every area of the office in one place. Areas planned for later are marked." screen="SCR-05" release="P0" env="executive" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {tiles.map((t) => (
           <Link key={t.to} to={t.to} className="card group relative flex flex-col p-4 lift">
             <div className={cn('grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br text-white shadow', t.c)}><t.icon className="h-5 w-5" /></div>
             <p className="mt-3 text-sm font-semibold">{t.label}</p>
             <p className="text-xs text-muted">{t.sub}</p>
-            <div className="mt-3 flex items-center gap-1.5">
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <ReleaseBadge release={t.release} />
               {t.needsAuth && !db.config.governanceAuthorized && <span className="flex items-center gap-1 text-[10px] font-medium text-warn"><Lock className="h-3 w-3" />awaiting authorization</span>}
             </div>

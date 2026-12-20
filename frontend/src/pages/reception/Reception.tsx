@@ -140,7 +140,7 @@ export function Kiosk() {
     <div className="flex min-h-full flex-col bg-gradient-to-br from-navy-900 to-navy-700 text-white">
       <div className="flex items-center justify-between px-8 py-5">
         <Link to="/reception" className="flex items-center gap-2 text-sm text-blue-200 hover:text-white"><ArrowLeft className="h-4 w-4" />Exit kiosk (staff)</Link>
-        <p className="text-sm font-semibold text-blue-100">{L('Office of the Deputy Municipal Commissioner', 'उपायुक्त कार्यालय')} · SCR-28</p>
+        <p className="text-sm font-semibold text-blue-100">{L('Office of the Deputy Municipal Commissioner', 'उपायुक्त कार्यालय')}</p>
         <div className="flex gap-1 rounded-xl bg-white/10 p-1">{(['mr', 'en'] as const).map((l) => <button key={l} onClick={() => setLang(l)} className={cn('rounded-lg px-4 py-2 text-lg font-semibold', lang === l ? 'bg-white text-navy-800' : 'text-white')}>{l === 'mr' ? 'मराठी' : 'English'}</button>)}</div>
       </div>
       <div className="flex flex-1 flex-col items-center justify-center px-6 pb-12">

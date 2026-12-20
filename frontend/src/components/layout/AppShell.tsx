@@ -2,16 +2,18 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, Search, Menu, X, ChevronDown, LogOut, Moon, Sun, Monitor, Languages, Type, WifiOff, Siren, Plane,
-  FlaskConical, Keyboard, UserCircle, Repeat2, RotateCcw, Command, Sun as TodayIcon, Gavel, Sparkles, LayoutGrid,
+  FlaskConical, Keyboard, UserCircle, Repeat2, RotateCcw, Command, Sun as TodayIcon, FolderKanban, Megaphone, Ellipsis,
 } from 'lucide-react';
-import { NAV, ROLE_META, canAccess } from '@/config/navigation';
+import { EXEC_PRIMARY, NAV, ROLE_META, canAccess } from '@/config/navigation';
 import { useApp } from '@/store/AppContext';
 import { useApi } from '@/services/useApi';
 import { api } from '@/services/api';
 import { resetDemoData } from '@/data/mockDb';
 import { cn, relative } from '@/lib/utils';
-import { LANG_LABEL } from '@/i18n/strings';
-import { Avatar, Badge, Modal, ReleaseBadge } from '@/components/ui';
+import { LANG_LABEL, fill } from '@/i18n/strings';
+import { fmtClock } from '@/components/officer';
+import { tSignIn } from '@/i18n/signInStrings';
+import { Avatar, Badge, Modal } from '@/components/ui';
 import { CommandPalette } from './CommandPalette';
 import { BackendStatusPill } from '@/components/BackendStatus';
 import type { Lang, RoleId } from '@/types';
@@ -65,7 +67,9 @@ function Logo({ compact }: { compact?: boolean }) {
 function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: ReturnType<typeof useCounts> }) {
   const { session, t } = useApp();
   const role = session!.user.role;
-  const sections = NAV.map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(role)) })).filter((s) => s.items.length);
+  // The executive's sidebar matches the phone bar: Today, Cases, Mumbai, More. Every other screen is under More.
+  const primaryOnly = role === 'ROLE-01';
+  const sections = NAV.map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(role) && (!primaryOnly || (EXEC_PRIMARY as readonly string[]).includes(i.key))) })).filter((s) => s.items.length);
   const envDot: Record<string, string> = { executive: 'bg-blue-400', governance: 'bg-green-400', platform: 'bg-slate-400' };
 
   return (
@@ -98,7 +102,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Retu
                         <i.icon className={cn('h-[17px] w-[17px] shrink-0', isActive && !i.path.includes('#') ? 'text-blue-300' : 'text-slate-400 group-hover:text-slate-200')} />
                         <span className="flex-1 truncate">{i.i18n ? t(i.i18n) : i.label}</span>
                         {count > 0 && <span className="rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 px-1.5 py-px text-[10px] font-bold text-white shadow-[0_0_10px_rgb(59_130_246/0.5)]">{count}</span>}
-                        {i.release !== 'P0' && <ReleaseBadge release={i.release} className="opacity-70" />}
+
                       </>
                     )}
                   </NavLink>
@@ -109,7 +113,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Retu
         ))}
       </nav>
       <div className="border-t border-white/10 p-3 text-[10px] leading-relaxed text-slate-500">
-        SRS v1.1 · Final planning draft<br />Full stack · synthetic data only
+        AASIOM Command OS<br />Demonstration · synthetic data only
       </div>
     </div>
   );
@@ -146,10 +150,8 @@ function NotificationPopover({ counts, onClose }: { counts: ReturnType<typeof us
 }
 
 function UserMenu({ onClose }: { onClose: () => void }) {
-  const { session, signOut, switchRole, theme, setTheme, lang, setLang, textScale, setTextScale, setShortcutsOpen } = useApp();
+  const { session, signOut, theme, setTheme, lang, setLang, textScale, setTextScale, setShortcutsOpen } = useApp();
   const nav = useNavigate();
-  const [roleOpen, setRoleOpen] = useState(false);
-  const roles: RoleId[] = ['ROLE-01', 'ROLE-02', 'ROLE-03', 'ROLE-04', 'ROLE-05', 'ROLE-06', 'ROLE-07', 'ROLE-08', 'ROLE-09', 'ROLE-10', 'ROLE-11'];
   const u = session!.user;
   return (
     <div className="absolute right-0 top-12 z-50 w-72 origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
@@ -184,17 +186,8 @@ function UserMenu({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <div className="border-t border-line p-1.5">
-        <button onClick={() => setRoleOpen((v) => !v)} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Repeat2 className="h-4 w-4 text-muted" />Switch demo role<ChevronDown className={cn('ml-auto h-4 w-4 text-muted transition', roleOpen && 'rotate-180')} /></button>
-        {roleOpen && (
-          <div className="max-h-56 overflow-y-auto px-1.5 pb-1">
-            {roles.map((r) => (
-              <button key={r} onClick={async () => { await switchRole(r); onClose(); nav(ROLE_META[r].home); }}
-                className={cn('flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-surface-2', r === u.role && 'text-primary')}>
-                <span>{ROLE_META[r].name}</span><span className="font-mono text-[10px] text-muted">{r}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        {/* No password-free role switching: another account means signing out and signing in again. */}
+        <button onClick={async () => { onClose(); await signOut(); nav('/', { replace: true }); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Repeat2 className="h-4 w-4 text-muted" />{tSignIn('signInAsOther', lang)}</button>
         <Link to="/account" onClick={onClose} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><UserCircle className="h-4 w-4 text-muted" />Account & devices</Link>
         <button onClick={() => { onClose(); setShortcutsOpen(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><Keyboard className="h-4 w-4 text-muted" />Keyboard shortcuts</button>
         <button onClick={() => { if (confirm('Reset all synthetic demo data to its original state?')) resetDemoData(); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"><RotateCcw className="h-4 w-4 text-muted" />Reset demo data</button>
@@ -213,46 +206,58 @@ function useOutside(ref: React.RefObject<HTMLElement>, cb: () => void) {
 }
 
 function Banners() {
-  const { online, session } = useApp();
+  const { online, session, t, lang } = useApp();
   const role = session!.user.role;
-  const { data: em } = useApi(() => ((CAN_SEE.emergency as RoleId[]).includes(role) ? api.governance.emergency() : none(null)), [role]);
+  const { data: em } = useApi(() => ((CAN_SEE.emergency as RoleId[]).includes(role) ? api.governance.emergency() : none(null)), [role], { pollMs: 30_000 });
   const { data: absence } = useApi(() => ((CAN_SEE.absence as RoleId[]).includes(role) ? api.absence.get() : none(null)), [role]);
+  const emLink = canAccess(role, '/gov/emergency');
   return (
     <>
       {em?.active && (
-        <Link to={canAccess(role, '/gov/emergency') ? '/gov/emergency' : '#'} className="flex items-center justify-center gap-2 bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">
-          <Siren className="h-4 w-4 animate-pulse" /> EMERGENCY MODE: {em.title} · declared {relative(em.declaredAt!)} — queue paused, Peace Mode overridden
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-red-700 px-4 py-2 text-center text-sm font-semibold text-white" role="alert">
+          <span className="inline-flex items-center gap-2 font-bold"><Siren className="h-5 w-5 shrink-0" aria-hidden />{t('emergencyActive')}</span>
+          <span className="break-words">{fill(t('emergencyBannerBody'), { title: em.title ?? '', time: em.declaredAt ? fmtClock(em.declaredAt, lang) : '—' })}</span>
+          {emLink && <Link to="/gov/emergency" className="inline-flex min-h-11 items-center rounded-lg bg-white px-3 font-bold text-red-800 underline-offset-2 hover:underline">{t('openEmergency')}</Link>}
+        </div>
       )}
       {absence?.active && ['ROLE-01', 'ROLE-02'].includes(role) && (
-        <Link to="/exec/absence" className="flex items-center justify-center gap-2 bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white">
-          <Plane className="h-3.5 w-3.5" /> Absence mode on — {absence.delegationRecord ? `routing under delegation ${absence.delegationRecord}` : `${absence.heldItems} items held (no delegation record)`}
+        <Link to="/exec/absence" className="flex min-h-11 flex-wrap items-center justify-center gap-2 bg-indigo-700 px-4 py-1.5 text-center text-sm font-semibold text-white">
+          <Plane className="h-4 w-4 shrink-0" aria-hidden /> {absence.delegationRecord ? fill(t('absenceOnDelegation'), { ref: absence.delegationRecord }) : fill(t('absenceHeld'), { n: absence.heldItems })}
         </Link>
       )}
       {!online && (
-        <div className="flex items-center justify-center gap-2 bg-slate-800 px-4 py-1.5 text-xs font-semibold text-white">
-          <WifiOff className="h-3.5 w-3.5" /> You are offline — showing cached data; actions that need the server are disabled
+        <div className="flex flex-wrap items-center justify-center gap-2 bg-slate-800 px-4 py-2 text-center text-sm font-semibold text-white" role="status">
+          <WifiOff className="h-4 w-4 shrink-0" aria-hidden /> <span>{t('offlineTitle')}.</span> <span className="font-normal">{t('offlineBody')}</span>
         </div>
       )}
     </>
   );
 }
 
+/** Phone and tablet bar for the executive: Today, Cases, Mumbai, More. "More" stays lit on any other screen. */
 function ExecBottomTabs() {
   const { t } = useApp();
+  const { pathname } = useLocation();
   const items = [
     { to: '/exec/today', label: t('today'), icon: TodayIcon },
-    { to: '/exec/decide', label: t('decide'), icon: Gavel },
-    { to: '/exec/ask', label: t('ask'), icon: Sparkles },
-    { to: '/exec/office', label: t('office'), icon: LayoutGrid },
+    { to: '/exec/cases', label: t('cases'), icon: FolderKanban },
+    { to: '/exec/mumbai', label: t('mumbai'), icon: Megaphone },
+    { to: '/exec/more', label: t('more'), icon: Ellipsis },
   ];
+  const inPrimary = items.slice(0, 3).find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      {items.map((i) => (
-        <NavLink key={i.to} to={i.to} className={({ isActive }) => cn('flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold', isActive ? 'text-primary' : 'text-muted')}>
-          <i.icon className="h-5 w-5" />{i.label}
-        </NavLink>
-      ))}
+    <nav aria-label={t('mainNav')} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {items.map((i) => {
+        const active = inPrimary ? inPrimary.to === i.to : i.to === '/exec/more';
+        return (
+          <Link key={i.to} to={i.to} aria-current={active ? 'page' : undefined}
+            className={cn('flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-[length:min(0.75rem,17px)] font-semibold leading-tight', active ? 'text-primary' : 'text-muted hover:text-ink')}>
+            <i.icon className="h-6 w-6 shrink-0" aria-hidden />
+            <span className="max-w-full break-words">{i.label}</span>
+            <span className={cn('mt-0.5 h-1 w-8 rounded-full', active ? 'bg-primary' : 'bg-transparent')} aria-hidden />
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -306,7 +311,9 @@ export function SyntheticStrip() {
 }
 
 export default function AppShell({ children }: { children?: ReactNode }) {
-  const { session, setPaletteOpen, t } = useApp();
+  const { session, setPaletteOpen, t, textScale } = useApp();
+  // At large text sizes a phone header has no room for the search words: show the icon and trim the padding.
+  const bigText = textScale >= 140;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
@@ -343,20 +350,20 @@ export default function AppShell({ children }: { children?: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[264px]">
         <SyntheticStrip />
         <Banners />
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur-xl sm:px-6">
-          <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-muted hover:bg-surface-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-          <button onClick={() => setPaletteOpen(true)} className="group flex h-10 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface-2/70 px-3 text-sm text-muted transition hover:border-primary/40">
-            <Search className="h-4 w-4" /><span className="flex-1 truncate text-left">{t('search')}</span>
+        <header className={cn('sticky top-0 z-20 flex h-16 items-center border-b border-line bg-surface/85 backdrop-blur-xl sm:gap-3 sm:px-6', bigText ? 'gap-1 px-2' : 'gap-3 px-4')}>
+          <button onClick={() => setMobileOpen(true)} className={cn('shrink-0 rounded-lg text-muted hover:bg-surface-2 sm:p-2 lg:hidden', bigText ? 'p-1' : 'p-2')} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
+          <button onClick={() => setPaletteOpen(true)} aria-label={t('search')} className={cn('group flex h-10 min-w-0 max-w-md items-center gap-2.5 rounded-xl border border-line bg-surface-2/70 text-sm text-muted transition hover:border-primary/40 sm:flex-1 sm:px-3', bigText ? 'px-2' : 'flex-1 px-3')}>
+            <Search className="h-4 w-4 shrink-0" aria-hidden /><span className={cn('flex-1 truncate text-left sm:block', bigText && 'hidden')}>{t('search')}</span>
             <span className="hidden items-center gap-0.5 sm:flex"><span className="kbd flex items-center"><Command className="h-2.5 w-2.5" /></span><span className="kbd">K</span></span>
           </button>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className={cn('ml-auto flex shrink-0 items-center sm:gap-1.5', bigText ? 'gap-0.5' : 'gap-1.5')}>
             <BackendStatusPill className="mr-1 hidden sm:block" />
             <div className="mr-2 hidden text-right xl:block">
               <p className="text-sm font-semibold tabular-nums text-ink">{clock.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}</p>
               <p className="text-[11px] text-muted">{clock.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}</p>
             </div>
             <div ref={notifRef} className="relative">
-              <button onClick={() => setNotifOpen((v) => !v)} className="relative rounded-xl p-2.5 text-muted transition hover:bg-surface-2 hover:text-ink" aria-label={`Notifications, ${counts.notifications} unread`}>
+              <button onClick={() => setNotifOpen((v) => !v)} className={cn('relative rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink sm:p-2.5', bigText ? 'p-1.5' : 'p-2.5')} aria-label={`Notifications, ${counts.notifications} unread`}>
                 <Bell key={counts.notifications} className={cn('h-5 w-5', counts.notifications > 0 && 'animate-wiggle')} />
                 {counts.notifications > 0 && <><span className="absolute right-1.5 top-1.5 h-4 w-4 animate-ping-soft rounded-full bg-danger/60" /><span className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-bold text-white ring-2 ring-surface">{counts.notifications}</span></>}
               </button>
@@ -376,7 +383,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
           </div>
         </header>
         <div key={`p-${loc.pathname}`} className="route-progress pointer-events-none fixed left-0 right-0 top-0 z-[60] h-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 lg:left-[264px]" />
-        <main className={cn('mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-6 lg:px-8', isExec && 'pb-24 md:pb-8')}>
+        <main className={cn('mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-6 lg:px-8', isExec && 'pb-32 lg:pb-8')}>
           <div key={loc.pathname} className="page-enter">{children ?? <Outlet />}</div>
         </main>
       </div>

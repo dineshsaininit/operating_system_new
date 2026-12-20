@@ -30,6 +30,13 @@ const Ask = lazy(() => import('@/pages/executive/Ask'));
 const CalendarPage = lazy(() => import('@/pages/executive/Calendar'));
 const Tasks = lazy(() => import('@/pages/executive/Tasks'));
 const Insights = lazy(() => import('@/pages/executive/Insights'));
+const exCases = () => import('@/pages/executive/Cases');
+const exMumbai = () => import('@/pages/executive/Mumbai');
+const CasesList = named(exCases, 'CasesList');
+const CaseDetail = named(exCases, 'CaseDetail');
+const Mumbai = lazy(exMumbai);
+const PublicMumbai = named(exMumbai, 'PublicMumbai');
+const More = lazy(() => import('@/pages/executive/More'));
 const OfficeHub = named(exOffice, 'OfficeHub');
 const ExecQueue = named(exOffice, 'ExecQueue');
 const AppointmentDetail = named(exOffice, 'AppointmentDetail');
@@ -119,6 +126,7 @@ export default function App() {
         {/* Public (ROLE-12) — no sign-in */}
         <Route path="/public/request" element={<PublicRequest />} />
         <Route path="/public/status" element={<PublicStatus />} />
+        <Route path="/public/mumbai" element={<PublicMumbai />} />
         <Route path="/kiosk" element={<Guard><Kiosk /></Guard>} />
 
         {/* Separate Private app */}
@@ -135,6 +143,10 @@ export default function App() {
         {/* Official app */}
         <Route element={session ? <AppShell /> : <Navigate to="/" replace />}>
           <Route path="/exec/today" element={<Guard><S><Today /></S></Guard>} />
+          <Route path="/exec/cases" element={<Guard><S><CasesList /></S></Guard>} />
+          <Route path="/exec/cases/:id" element={<Guard><S><CaseDetail /></S></Guard>} />
+          <Route path="/exec/mumbai" element={<Guard><S><Mumbai /></S></Guard>} />
+          <Route path="/exec/more" element={<Guard><S><More /></S></Guard>} />
           <Route path="/exec/decide" element={<Guard><S><Decide /></S></Guard>} />
           <Route path="/exec/ask" element={<Guard><S><Ask /></S></Guard>} />
           <Route path="/exec/office" element={<Guard><S><OfficeHub /></S></Guard>} />

@@ -122,14 +122,14 @@ export function Configuration() {
           <Card>
             <CardHeader title="AI gateway" subtitle="Single controlled route to models — policy, redaction, logging" icon={Sparkles} iconClass="bg-orange-500/10 text-ai" />
             <div className="space-y-4 p-5">
-              <Toggle checked={c.aiEnabled} onChange={(v) => setC({ ...c, aiEnabled: v })} label="AI features enabled" description="P0 ships with AI disabled until DEC-008. Enabled here for the synthetic demo." />
+              <Toggle checked={c.aiEnabled} onChange={(v) => setC({ ...c, aiEnabled: v })} label="AI features enabled" description="AI stays off until it is approved. Enabled here for the synthetic demo." />
               <InfoNote tone={aiConfigured() ? 'blue' : 'amber'}>{aiConfigured() ? 'Provider keys detected (Groq → Gemini → Mistral fallback). Keys must move to the backend gateway before any real deployment.' : 'No provider key found in .env.local.'}</InfoNote>
             </div>
           </Card>
           <Card>
             <CardHeader title="Feature flags" icon={Flag} />
             <div className="space-y-4 p-5">
-              <Toggle checked={c.showFutureReleases} onChange={(v) => setC({ ...c, showFutureReleases: v })} label="Show future-release modules" description="P1/P2/P3 concepts appear with release badges" />
+              <Toggle checked={c.showFutureReleases} onChange={(v) => setC({ ...c, showFutureReleases: v })} label="Show future-release modules" description="Planned modules appear with a Later phase badge" />
               {Object.entries(c.featureFlags).map(([k, v]) => <Toggle key={k} checked={v} onChange={(nv) => setC({ ...c, featureFlags: { ...c.featureFlags, [k]: nv } })} label={k.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())} />)}
             </div>
           </Card>
@@ -149,9 +149,9 @@ export function Configuration() {
         <Card className="max-w-2xl">
           <CardHeader title="Institutional authorizations" subtitle="Each switch reflects a recorded written decision — never flip without the record" icon={Link2} />
           <div className="space-y-4 p-5">
-            <Toggle checked={c.governanceAuthorized} onChange={(v) => setC({ ...c, governanceAuthorized: v })} label="Governance data sources authorized (DEC-006)" description="Read-only adapters to BMC systems. Write-back recommended never (DEC-035)." />
-            <Toggle checked={c.smsSenderApproved} onChange={(v) => setC({ ...c, smsSenderApproved: v })} label="SMS sender ID approved (DEC-010)" description="Without it, SMS sends are blocked and simulated" />
-            <Toggle checked={c.whatsappEnabled} onChange={(v) => setC({ ...c, whatsappEnabled: v })} label="WhatsApp channel (DEC-013)" description="Messaging officers/citizens over WhatsApp" />
+            <Toggle checked={c.governanceAuthorized} onChange={(v) => setC({ ...c, governanceAuthorized: v })} label="Governance data sources authorized" description="Read-only adapters to BMC systems. Write-back recommended never." />
+            <Toggle checked={c.smsSenderApproved} onChange={(v) => setC({ ...c, smsSenderApproved: v })} label="SMS sender ID approved" description="Without it, SMS sends are blocked and simulated" />
+            <Toggle checked={c.whatsappEnabled} onChange={(v) => setC({ ...c, whatsappEnabled: v })} label="WhatsApp channel" description="Messaging officers/citizens over WhatsApp" />
           </div>
         </Card>
       )}
@@ -435,7 +435,7 @@ export function AccessDenied() {
           <Button variant="secondary" icon={ArrowLeft} onClick={() => nav(-1)}>Go back</Button>
           <Button icon={Inbox} onClick={() => toast('success', 'Access requested', `Sent to the office administrator with reference ${ref}`)}>Request access</Button>
         </div>
-        <p className="mt-4 text-[11px] text-muted">SCR-61 · This denial was recorded in the audit ledger.</p>
+        <p className="mt-4 text-[11px] text-muted">This denial was recorded in the audit ledger.</p>
         <Link to="/" className="mt-2 inline-block text-xs text-primary">Home</Link>
       </div>
     </div>

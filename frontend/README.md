@@ -29,7 +29,7 @@ npm run dev          # opens http://localhost:5173
 Other scripts: `npm run build` (type-check + production build into `dist/`), `npm run preview`, `npm run typecheck`.
 
 ### Signing in (demo)
-On the sign-in screen, pick any role, continue, and confirm. The passkey step is simulated; for code-based roles, any digits work. Then bind the device. Each role lands on its own home screen and sees only what it is allowed to. Use **user menu → Switch demo role** to jump between roles, and **Reset demo data** to start fresh. Demo changes are saved in your browser.
+Sign in with a username and password. With the backend in demo mode, the sign-in page lists the demo accounts by job title (clicking one fills in the username) and the password is printed by the server. Without a server (mock build) the page says it is a screen preview, and any non-empty password works for a listed account. Each account lands on its own home screen and sees only what its role allows. To use another account, choose **user menu → Sign in as someone else** (this signs out). **Reset demo data** starts fresh; in the mock build, demo changes are saved in your browser.
 
 Public pages need no sign-in: `/public/request` and `/public/status`.
 

@@ -10,6 +10,8 @@ import type {
   PeaceSettings, Policy, PrivateDue, QueueEntry, SecurityAlert, ServiceHealth, StatutoryItem, Task, User, VaultFolder,
   Visitor, WardSummary,
 } from '@/types';
+import type { CaseActionRecord } from '@/shared/officeTypes';
+import { createCityNoticeSeed } from '@/shared/cityNotices';
 import { at, fakeHash, minutesAgo } from '@/lib/utils';
 import { USE_MOCK, http } from '@/services/http';
 
@@ -119,6 +121,8 @@ const tasks: Task[] = [
   { id: 'T-111', title: 'Prepare festival crowd management runbook', source: 'Manual', ownerPost: 'Disaster management cell', due: at(9), state: 'draft', verificationRequired: false, evidence: 0, nudgesThisWeek: 0, nudgeCap: 3, priority: 'low', createdBy: 'PA', createdAt: at(0), history: hist(['draft', 0, 'PA']) },
   { id: 'T-112', title: 'Mosquito breeding inspection — construction sites W4', source: 'Visit', ownerPost: 'Medical Officer Health W4', ward: 'W4', due: at(-2), state: 'verified', verificationRequired: true, evidence: 5, nudgesThisWeek: 0, nudgeCap: 3, priority: 'normal', createdBy: 'DMC', createdAt: at(-10), history: hist(['assigned', -10, 'PA'], ['submitted', -3, 'MOH W4'], ['verified', -2, 'DMC']) },
   { id: 'T-113', title: 'Garbage collection timing change notice', source: 'Document', ownerPost: 'SWM Officer W1', ward: 'W1', due: at(-6), state: 'closed', verificationRequired: false, evidence: 1, nudgesThisWeek: 0, nudgeCap: 3, priority: 'low', createdBy: 'PA', createdAt: at(-15), history: hist(['assigned', -15, 'PA'], ['closed', -6, 'PA']) },
+  // Returned by the executive and waiting for the officer to resubmit (Cases + PA console "Returned by officer").
+  { id: 'T-114', title: 'Footpath clearance report — station road, Ward W3', source: 'Inspection', sourceRef: 'IN-07', ownerPost: 'AE Ward W3', ward: 'W3', due: at(1), state: 'reopened', verificationRequired: true, evidence: 2, nudgesThisWeek: 0, nudgeCap: 3, priority: 'normal', createdBy: 'DMC', createdAt: at(-5), history: [...hist(['assigned', -5, 'PA'], ['acknowledged', -4, 'AE Ward W3'], ['in-progress', -3, 'AE Ward W3'], ['submitted', -1, 'AE Ward W3']), { state: 'reopened', at: minutesAgo(150), by: 'A. Deshmukh (synthetic)', note: 'Photos do not show the full stretch. Add photos of both ends of the footpath.' }] },
 ];
 
 const decide: DecideItem[] = [
@@ -346,6 +350,8 @@ const securityAlerts: SecurityAlert[] = [
   { id: 'SA-10', sev: 4, title: 'New device bound for PA account', at: minutesAgo(1500), acknowledged: true },
 ];
 
+const cityNoticeSeed = createCityNoticeSeed(at, minutesAgo);
+
 const config: ConfigState = {
   aiEnabled: true,
   showFutureReleases: true,
@@ -418,6 +424,10 @@ const fresh = {
   decisions, documents, contacts, wards, statutory, legal, auditParas, csr, emergency, dak, inspections, devices,
   accessRequests, audit: buildAudit(), aiLog, services, jobs, securityAlerts, config,
   privateDues, holdings, liabilities, policies, vault, familyEvents, expenses, compliance,
+  // Public city notices: a separate collection that never holds case or person data (DEMO notices only).
+  cityNotices: cityNoticeSeed.notices,
+  noticeSources: cityNoticeSeed.sources,
+  caseActions: [] as CaseActionRecord[],
   whisperLast: { text: '5 minutes', at: minutesAgo(18) } as { text: string; at: string } | null,
   execStatus: { text: 'In meeting until 11:30', tone: 'busy' as 'busy' | 'available' | 'away' | 'travel' },
   briefingRatings: [] as number[],

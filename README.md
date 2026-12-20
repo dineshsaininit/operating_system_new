@@ -13,7 +13,7 @@ One desk for every appointment, visitor and commitment. Humans approve everythin
 ![Tailwind](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Node](https://img.shields.io/badge/Node-20+-339933?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
-![Tests](https://img.shields.io/badge/API_tests-27_passing-22C55E)
+![Tests](https://img.shields.io/badge/API_tests-51_passing-22C55E)
 ![Data](https://img.shields.io/badge/data-synthetic_only-F59E0B)
 
 <br />
@@ -50,7 +50,7 @@ npm run setup      # installs frontend + backend, creates the env files
 npm run dev        # starts both together
 ```
 
-Open **http://localhost:5173**, pick a role, and sign in. The passkey is simulated, and any digits work for code-based roles. The **Live API** pill in the top bar shows that the frontend is talking to the backend.
+Open **http://localhost:5173** and sign in with a username and password (see [Sign-in and passwords](#sign-in-and-passwords)). `backend/.env` from `npm run setup` turns on demo mode, so the demo password is printed in the backend output. The **Connected** pill in the top bar shows that the frontend is talking to the backend.
 
 > **AI features:** add your keys to `backend/.env` (`GROQ_API_KEY`, `GOOGLE_API_KEY`, `MISTRAL_API_KEY`). Keys live **only on the server** and never reach the browser.
 
@@ -58,16 +58,59 @@ Open **http://localhost:5173**, pick a role, and sign in. The passkey is simulat
 |---|---|
 | `npm run setup` | Install both apps and create `backend/.env` and `frontend/.env.local` |
 | `npm run dev` | Backend on `:8000` and frontend on `:5173`, with labelled output |
-| `npm test` | Run the 31 backend integration tests |
+| `npm run demo` | Demo day: build the UI and serve app + API in demo mode on one port (`:8000`), works offline |
+| `npm test` | Run the backend integration tests |
 | `npm run typecheck` | Type-check both apps |
-| `npm run build` then `npm start` | Single-port production mode: the backend serves the built UI on `:8000` |
-| `npm run seed` | Reset the backend's synthetic dataset |
+| `npm run build` then `npm start` | Single-port production mode: the backend serves the built UI on `:8000` (`VITE_API_BASE_URL` defaults to `/api`) |
+| `npm run seed` | Reset the backend's synthetic dataset (passwords are kept) |
+| `npm run set-password -- <username>` | Set an account's password (hidden prompt or stdin, at least 12 characters) |
+
+## Demo day (offline)
+
+Once `npm run setup` has been done (the only step that needs internet), on the demo laptop:
+
+```bash
+npm run demo
+```
+
+This builds the frontend with `VITE_API_BASE_URL=/api`, starts the backend with `DEMO_MODE=true`, and serves everything on one port. The server prints:
+
+- the address for the laptop: `http://localhost:8000`
+- the addresses phones on the same Wi-Fi can open, e.g. `http://192.168.1.20:8000` (allow port 8000 in the laptop firewall if a phone cannot connect)
+- the demo password, and the demo usernames
+
+Nothing is loaded from the internet: the fonts (Inter, JetBrains Mono, Noto Sans Devanagari) are bundled from `@fontsource`. Over plain http on the office network the session cookie is sent without `Secure` so phones can sign in; over https it is `Secure` (see `COOKIE_SECURE` in [backend/README.md](backend/README.md)). Use `PORT=9000 npm run demo` for another port. Each start loads fresh sample data into `backend/data/demo`, because its dates are relative to the moment it is created; `npm run demo -- --keep` keeps the changes made last time.
+
+## Sign-in and passwords
+
+Sign-in is username + password. The role always comes from the account on the server; the browser cannot choose it. Usernames are named by job (defined once in [`frontend/src/config/accounts.ts`](frontend/src/config/accounts.ts)):
+
+| Username | Account (synthetic) | Role |
+|---|---|---|
+| `dmc` | Deputy Municipal Commissioner, Zone II | ROLE-01 |
+| `pa` | PA to DMC | ROLE-02 |
+| `office-admin` | Office Administrator | ROLE-03 |
+| `reception` | Reception | ROLE-04 |
+| `ae-ward3` | Assistant Engineer, Ward W3 | ROLE-05 |
+| `ee-roads` | Executive Engineer, Roads | ROLE-06 |
+| `pm-coord` | Participate Mumbai Coordinator | ROLE-07 |
+| `sysadmin` | System Administrator (BMC IT) | ROLE-08 |
+| `support` | Support Engineer | ROLE-09 |
+| `auditor` | Security Auditor | ROLE-10 |
+| `private` | Personal Environment Owner (separate Private app) | ROLE-11 |
+| `je-ward1` | Junior Engineer, Ward W1 — **deactivated, can never sign in** | ROLE-05 |
+
+- **Demo mode** (`DEMO_MODE=true`): every seeded account uses the shared demo password `DEMO_PASSWORD`. If it is not set, a readable one is generated at first start, kept in `backend/data/demo-password.txt` (mode 0600, gitignored) and printed when the server starts. A change to `DEMO_PASSWORD` takes effect at the next restart. The sign-in page lists the demo accounts by job title; clicking one fills in the username only.
+- **Outside demo mode** no account has a password until an administrator runs `npm run set-password -- <username>` on the server. The password is read from a hidden prompt (or the first line of stdin), never from the command line. Setting a password ends that user's existing sessions. An account's own password also replaces the demo password in demo mode.
+- Passwords are stored as scrypt hashes with a per-user random salt in `backend/data/credentials.json` (mode 0600), separate from `official.json` and `private.json`. No route returns them, and a demo reset keeps them.
+- Wrong password, unknown username and deactivated account all get the same answer. Repeated failures lock the username, or the client address, for 15 minutes (`429` with `Retry-After`).
+- The frontend built **without** a server (`VITE_ALLOW_MOCK_BUILD=true`, empty `VITE_API_BASE_URL`) is a screen preview: it accepts a demo username with any non-empty password and says so on the sign-in page.
 
 ## ☁️ Deploy to Render
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/dineshsaininit/operating_system_new)
 
-One web service, using [`render.yaml`](render.yaml): the backend serves the built UI and the API from one HTTPS URL. During setup Render asks for `GROQ_API_KEY`, `GOOGLE_API_KEY` and `MISTRAL_API_KEY`. They're optional, and the app falls back to plain record search without them. On the free plan the service sleeps after 15 minutes idle (the first visit takes about a minute), and the synthetic data resets on each restart or redeploy.
+One web service, using [`render.yaml`](render.yaml): the backend serves the built UI and the API from one HTTPS URL. During setup Render asks for `DEMO_PASSWORD`, `GROQ_API_KEY`, `GOOGLE_API_KEY` and `MISTRAL_API_KEY`. Set `DEMO_PASSWORD` (at least 12 characters): it is the password of every demo account, and without it a new one would be generated, visible only in the Render logs, on every deploy. To change it, edit it in the dashboard and restart the service. The AI keys are optional, and the app falls back to plain record search without them. On the free plan the service sleeps after 15 minutes idle (the first visit takes about a minute), and the synthetic data resets on each restart or redeploy.
 
 ## 🏗️ Architecture
 
@@ -110,7 +153,7 @@ flowchart LR
 
 | | |
 |:---:|:---:|
-| <img src="docs/screenshots/signin.png" alt="Sign-in" /> **Sign-in:** role, MFA, device binding | <img src="docs/screenshots/today-dark.png" alt="Today in dark mode" /> **Today:** dark mode |
+| <img src="docs/screenshots/signin.png" alt="Sign-in" /> **Sign-in** (older screenshot: now username and password) | <img src="docs/screenshots/today-dark.png" alt="Today in dark mode" /> **Today:** dark mode |
 | <img src="docs/screenshots/decide.png" alt="Decide queue" /> **Decide:** approvals with read-back | <img src="docs/screenshots/ask-ai.png" alt="AI assistant" /> **Ask:** cited AI answers via the server gateway |
 | <img src="docs/screenshots/pa-console.png" alt="PA console" /> **PA console:** queue, whisper, follow-ups | <img src="docs/screenshots/queue.png" alt="Queue management" /> **Queue:** wait estimates, reorder with reason |
 | <img src="docs/screenshots/insights.png" alt="Insights" /> **Insights:** baseline metrics | <img src="docs/screenshots/zone.png" alt="Zone dashboard" /> **Zone dashboard:** exceptions by ward |
