@@ -13,18 +13,18 @@ import { cn, fmtDateTime, fmtTime } from '@/lib/utils';
 import type { Release } from '@/types';
 
 const TILES: { to: string; label: string; sub: string; icon: typeof ClipboardList; release: Release; c: string; needsAuth?: boolean }[] = [
-  { to: '/exec/tasks', label: 'Tasks', sub: 'Commitment ledger', icon: ClipboardList, release: 'P0', c: 'from-blue-500 to-indigo-600' },
-  { to: '/exec/meetings', label: 'Meetings', sub: 'Notes and minutes', icon: NotebookPen, release: 'P0', c: 'from-sky-500 to-blue-600' },
-  { to: '/exec/documents', label: 'Documents', sub: 'Office records', icon: FileText, release: 'P0', c: 'from-slate-500 to-slate-700' },
-  { to: '/gov/decisions', label: 'Decision log', sub: 'Record only', icon: ScrollText, release: 'P0', c: 'from-indigo-500 to-violet-600' },
-  { to: '/exec/insights', label: 'Insights', sub: 'Baseline metrics', icon: LineChart, release: 'P0', c: 'from-cyan-500 to-teal-600' },
-  { to: '/exec/queue', label: 'Visitor queue', sub: 'Who is waiting', icon: ListOrdered, release: 'P0', c: 'from-teal-500 to-emerald-600' },
-  { to: '/gov/zone', label: 'Wards', sub: 'Zone exceptions', icon: Building2, release: 'P2', c: 'from-green-500 to-emerald-700', needsAuth: true },
-  { to: '/gov/pm', label: 'Participate Mumbai', sub: 'CSR projects', icon: HandHeart, release: 'P2', c: 'from-emerald-500 to-teal-700', needsAuth: true },
-  { to: '/gov/statutory', label: 'Statutory', sub: 'Deadlines (unverified rules)', icon: Scale, release: 'P2', c: 'from-amber-500 to-orange-600', needsAuth: true },
-  { to: '/gov/rulebook', label: 'Rulebook', sub: 'Cited search', icon: BookOpen, release: 'P1', c: 'from-orange-500 to-amber-600' },
-  { to: '/gov/inspection', label: 'Inspection', sub: 'Field capture', icon: Camera, release: 'P1', c: 'from-lime-500 to-green-600' },
-  { to: '/gov/emergency', label: 'Emergency', sub: 'Incident mode', icon: Siren, release: 'P1', c: 'from-red-500 to-rose-600' },
+  { to: '/exec/tasks', label: 'Tasks', sub: 'Commitment ledger', icon: ClipboardList, release: 'P0', c: 'face-navy' },
+  { to: '/exec/meetings', label: 'Meetings', sub: 'Notes and minutes', icon: NotebookPen, release: 'P0', c: 'face-navy' },
+  { to: '/exec/documents', label: 'Documents', sub: 'Office records', icon: FileText, release: 'P0', c: 'face-navy' },
+  { to: '/gov/decisions', label: 'Decision log', sub: 'Record only', icon: ScrollText, release: 'P0', c: 'face-brass' },
+  { to: '/exec/insights', label: 'Insights', sub: 'Baseline metrics', icon: LineChart, release: 'P0', c: 'face-green' },
+  { to: '/exec/queue', label: 'Visitor queue', sub: 'Who is waiting', icon: ListOrdered, release: 'P0', c: 'face-green' },
+  { to: '/gov/zone', label: 'Wards', sub: 'Zone exceptions', icon: Building2, release: 'P2', c: 'face-clay', needsAuth: true },
+  { to: '/gov/pm', label: 'Participate Mumbai', sub: 'CSR projects', icon: HandHeart, release: 'P2', c: 'face-clay', needsAuth: true },
+  { to: '/gov/statutory', label: 'Statutory', sub: 'Deadlines (unverified rules)', icon: Scale, release: 'P2', c: 'face-brass', needsAuth: true },
+  { to: '/gov/rulebook', label: 'Rulebook', sub: 'Cited search', icon: BookOpen, release: 'P1', c: 'face-brass' },
+  { to: '/gov/inspection', label: 'Inspection', sub: 'Field capture', icon: Camera, release: 'P1', c: 'face-green' },
+  { to: '/gov/emergency', label: 'Emergency', sub: 'Incident mode', icon: Siren, release: 'P1', c: 'face-red' },
 ];
 
 export function OfficeHub() {
@@ -43,7 +43,7 @@ export function OfficeHub() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {tiles.map((t) => (
           <Link key={t.to} to={t.to} className="card group relative flex flex-col p-4 lift">
-            <div className={cn('grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br text-white shadow', t.c)}><t.icon className="h-5 w-5" /></div>
+            <div className={cn('clay-tile h-11 w-11 rounded-2xl', t.c)}><t.icon className="h-5 w-5" /></div>
             <p className="mt-3 text-sm font-semibold">{t.label}</p>
             <p className="text-xs text-muted">{t.sub}</p>
             <div className="mt-3 flex flex-wrap items-center gap-1.5">

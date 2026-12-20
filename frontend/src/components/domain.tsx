@@ -91,7 +91,7 @@ export function MicButton({ onResult, className }: { onResult: (t: string) => vo
   return (
     <button type="button" disabled={!supported} title={supported ? 'Push to talk' : 'Voice input not supported in this browser'}
       onClick={() => (listening ? stop() : start())}
-      className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl transition', listening ? 'animate-pulse-ring bg-danger text-white' : 'bg-surface-2 text-muted ring-1 ring-line hover:text-primary', !supported && 'opacity-40', className)}
+      className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl transition', listening ? 'animate-pulse-ring bg-danger text-on-primary' : 'bg-surface-2 text-muted ring-1 ring-line hover:text-primary', !supported && 'opacity-40', className)}
       aria-label={listening ? 'Stop listening' : 'Start voice input'}>
       {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
     </button>

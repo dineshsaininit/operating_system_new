@@ -5,7 +5,6 @@ import { useApp } from '@/store/AppContext';
 import { ROLE_META } from '@/config/navigation';
 import { ACCOUNT_USERNAMES } from '@/config/accounts';
 import { cn } from '@/lib/utils';
-import { useSky } from '@/services/sky';
 import { SkyToggle } from '@/components/Sky';
 import { CityScene, sceneIsDark, sceneSky } from '@/components/CityScene';
 import { BrandMark } from '@/components/layout/PublicChrome';
@@ -25,7 +24,7 @@ const previewAccounts = (): DemoAccount[] =>
   db.users.filter((u) => u.status === 'active' && ACCOUNT_USERNAMES[u.id]).map((u) => ({ username: ACCOUNT_USERNAMES[u.id], post: u.post, role: u.role }));
 
 export default function SignIn() {
-  const { signIn, session, lang, setLang } = useApp();
+  const { signIn, session, lang, setLang, sky } = useApp();
   const nav = useNavigate();
   const t = (k: SignInKey, vars?: Record<string, string | number>) => tSignIn(k, lang, vars);
   const [username, setUsername] = useState('');
@@ -38,7 +37,6 @@ export default function SignIn() {
   );
   const passwordRef = useRef<HTMLInputElement>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
-  const sky = useSky();
   const { period, rain } = sky;
   const darkSky = sceneIsDark(period);
 
@@ -79,10 +77,10 @@ export default function SignIn() {
   const pick = (a: DemoAccount) => { setUsername(a.username); setError(''); passwordRef.current?.focus(); };
 
   return (
-    <div className={cn('signin grid min-h-full lg:grid-cols-[1.1fr_1fr]', sky.cleared && 'signin-swapped')}>
+    <div className={cn('signin grid min-h-full lg:grid-cols-[1.1fr_1fr]', sky.cleared && 'signin-swapped')} style={{ backgroundColor: sceneSky(period, rain) }}>
       {/* Clearing the sky swaps the sides on wide screens: form to the left, bright bay to the right. */}
       {/* City panel (wide screens only) */}
-      <div className="signin-scene sky-fade relative hidden overflow-hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col" style={{ backgroundColor: sceneSky(period, rain) }}>
+      <div className="signin-scene relative hidden overflow-hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col" style={{ backgroundColor: sceneSky(period, rain) }}>
         <div className={cn('relative z-10 flex-none p-10 xl:p-12', darkSky ? 'text-[#FFF8EC]' : 'text-[#14223D]')}>
           <Link to="/" className="inline-flex items-center gap-3 rounded-xl">
             <BrandMark />
@@ -101,7 +99,7 @@ export default function SignIn() {
       {/* Form panel */}
       <div className="signin-form flex min-w-0 flex-col bg-surface">
         {/* Phones and tablets: a strip of the same bay above the form */}
-        <div className="sky-fade relative h-40 flex-none overflow-hidden sm:h-52 lg:hidden" style={{ backgroundColor: sceneSky(period, rain) }}>
+        <div className="relative h-40 flex-none overflow-hidden sm:h-52 lg:hidden" style={{ backgroundColor: sceneSky(period, rain) }}>
           <CityScene band period={period} rain={rain} className="h-full w-full" />
           <SkyToggle sky={sky} className="absolute bottom-3 right-3" />
         </div>

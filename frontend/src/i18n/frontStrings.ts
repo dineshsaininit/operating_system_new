@@ -41,8 +41,6 @@ const dict = {
   sceneRain: { en: 'It is raining.', mr: 'पाऊस पडत आहे.', hi: 'बारिश हो रही है।' },
   skyClear: { en: 'Clear the sky', mr: 'आकाश मोकळे करा', hi: 'आसमान साफ़ करें' },
   skyRainBack: { en: 'Bring back the rain', mr: 'पाऊस परत आणा', hi: 'बारिश वापस लाएँ' },
-  skyBrighten: { en: 'Brighten the sky', mr: 'आकाश उजळवा', hi: 'आसमान रोशन करें' },
-  skyDarkBack: { en: 'Back to the evening', mr: 'पुन्हा संध्याकाळ', hi: 'फिर से शाम' },
   'period.dawn': { en: 'dawn', mr: 'पहाटेचे', hi: 'भोर में' },
   'period.day': { en: 'daytime', mr: 'दिवसाचे', hi: 'दिन में' },
   'period.evening': { en: 'evening', mr: 'संध्याकाळचे', hi: 'शाम को' },

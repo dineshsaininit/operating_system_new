@@ -41,17 +41,17 @@ const VARIANT: Record<BtnVariant, string> = {
   secondary: 'bg-surface-2 text-ink border border-line hover:bg-line/60',
   outline: 'bg-surface border border-primary/40 text-primary hover:bg-primary/10',
   ghost: 'text-muted hover:bg-surface-2 hover:text-ink',
-  danger: 'bg-danger text-white shadow-sm hover:brightness-110',
-  success: 'bg-ok text-white shadow-sm hover:brightness-110',
-  ai: 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm hover:brightness-110',
+  danger: 'bg-danger text-on-primary shadow-[inset_1px_1px_0_rgb(255_255_255/0.24),inset_0_-2px_0_rgb(0_0_0/0.16)] hover:brightness-110',
+  success: 'bg-ok text-on-primary shadow-[inset_1px_1px_0_rgb(255_255_255/0.24),inset_0_-2px_0_rgb(0_0_0/0.16)] hover:brightness-110',
+  ai: 'bg-ai text-on-primary shadow-[inset_1px_1px_0_rgb(255_255_255/0.24),inset_0_-2px_0_rgb(0_0_0/0.16)] hover:brightness-110',
   white: 'bg-white text-navy-800 shadow-sm hover:bg-blue-50',
   glass: 'border border-white/20 bg-white/10 text-white hover:bg-white/20',
 };
 const SIZE: Record<BtnSize, string> = {
   xs: 'h-7 px-2.5 text-xs gap-1 rounded-md',
   sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
-  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
-  lg: 'h-12 px-6 text-base gap-2 rounded-xl',
+  md: 'h-10 px-4 text-sm gap-2 rounded-xl',
+  lg: 'h-12 px-6 text-base gap-2 rounded-[1.1rem]',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

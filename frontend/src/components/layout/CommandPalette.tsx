@@ -12,7 +12,7 @@ interface Cmd { id: string; group: string; label: string; hint?: string; icon: R
 
 /** Global Ctrl/⌘+K palette: jump to any permitted screen, search records, run quick actions. */
 export function CommandPalette() {
-  const { paletteOpen, setPaletteOpen, session, setTheme, theme, setLang, lang, setShortcutsOpen, signOut } = useApp();
+  const { paletteOpen, setPaletteOpen, session, setTheme, sky, setLang, lang, setShortcutsOpen, signOut } = useApp();
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [idx, setIdx] = useState(0);
@@ -38,13 +38,13 @@ export function CommandPalette() {
       db.visitors.forEach((v) => records.push({ id: v.id, group: 'Visitors', label: v.name, hint: v.mobile, icon: Users, run: go(`/pa/visitors/${v.id}`) }));
     }
     const actions: Cmd[] = [
-      { id: 'theme', group: 'Actions', label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', icon: theme === 'dark' ? Sun : Moon, run: () => { setTheme(theme === 'dark' ? 'light' : 'dark'); setPaletteOpen(false); } },
+      { id: 'theme', group: 'Actions', label: !sky.cleared ? 'Switch to light theme' : 'Switch to dark theme', icon: !sky.cleared ? Sun : Moon, run: () => { setTheme(!sky.cleared ? 'light' : 'dark'); setPaletteOpen(false); } },
       { id: 'lang', group: 'Actions', label: `Language: cycle (now ${lang.toUpperCase()})`, icon: Languages, run: () => { setLang(lang === 'en' ? 'mr' : lang === 'mr' ? 'hi' : 'en'); } },
       { id: 'keys', group: 'Actions', label: 'Keyboard shortcuts', icon: Keyboard, run: () => { setPaletteOpen(false); setShortcutsOpen(true); } },
       { id: 'out', group: 'Actions', label: 'Sign out', icon: LogOut, run: async () => { setPaletteOpen(false); await signOut(); nav('/'); } },
     ];
     return [...screens, ...records, ...actions];
-  }, [role, theme, lang, nav, setPaletteOpen, setTheme, setLang, setShortcutsOpen, signOut]);
+  }, [role, sky.cleared, lang, nav, setPaletteOpen, setTheme, setLang, setShortcutsOpen, signOut]);
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();

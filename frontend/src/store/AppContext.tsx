@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import type { Lang, Session } from '@/types';
 import { api } from '@/services/api';
 import { setAuthToken } from '@/services/http';
+import { readSkyChoice, writeSkyChoice, type Sky } from '@/services/sky';
 import { translate, type StringKey } from '@/i18n/strings';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -16,6 +18,8 @@ interface AppState {
   t: (k: StringKey) => string;
   theme: Theme;
   setTheme: (t: Theme) => void;
+  /** One sky for the whole system; the page colours follow it. */
+  sky: Sky;
   textScale: number;
   setTextScale: (n: number) => void;
   online: boolean;
@@ -25,6 +29,7 @@ interface AppState {
   setShortcutsOpen: (b: boolean) => void;
 }
 
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 const Ctx = createContext<AppState | null>(null);
 
 const read = <T,>(k: string, fallback: T): T => {
@@ -38,7 +43,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try { const s = sessionStorage.getItem('aasiom.session'); return s ? JSON.parse(s) : null; } catch { return null; }
   });
   const [lang, setLangState] = useState<Lang>(() => read('aasiom.lang', 'en'));
-  const [theme, setThemeState] = useState<Theme>(() => read('aasiom.theme', 'system'));
+  const [theme, setThemeState] = useState<Theme>(() => read('aasiom.theme', 'dark')); // a new device opens on the rain
+  const [skyChoice, setSkyChoice] = useState(readSkyChoice);
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia(DARK_QUERY).matches);
+  const turning = useRef(false);
   const [textScale, setTextScaleState] = useState<number>(() => read('aasiom.textScale', 100));
   const [online, setOnline] = useState(navigator.onLine);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -53,13 +61,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && mq.matches));
-    apply();
+    const mq = window.matchMedia(DARK_QUERY);
+    const apply = () => setSystemDark(mq.matches);
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
-  }, [theme]);
+  }, []);
+  // The sky decides the page: a tap wins; without one, the light theme starts clear and the dark one in the rain.
+  const cleared = skyChoice ?? (theme === 'light' || (theme === 'system' && !systemDark));
+  const sky = useMemo<Sky>(() => ({
+    cleared, period: cleared ? 'day' : 'evening', rain: !cleared,
+    toggle: () => {
+      const root = document.documentElement;
+      const apply = () => { flushSync(() => setSkyChoice(!cleared)); writeSkyChoice(!cleared); };
+      if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+      // First the sun or moon sets (so the old picture holds no ghost of it), then the page blends while the other rises.
+      if (turning.current) return;
+      turning.current = true;
+      root.classList.add('sky-set');
+      window.setTimeout(() => {
+        root.classList.add('sky-turn');
+        document.startViewTransition(() => { root.classList.remove('sky-set'); apply(); })
+          .finished.finally(() => { root.classList.remove('sky-turn'); turning.current = false; });
+      }, 420);
+    },
+  }), [cleared]);
+  // Before paint, together with the picture.
+  useLayoutEffect(() => { document.documentElement.classList.toggle('dark', !cleared); }, [cleared]);
 
   useEffect(() => { document.documentElement.style.fontSize = `${textScale}%`; }, [textScale]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
@@ -86,10 +113,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     session, signIn, signOut,
     lang, setLang: (l) => { setLangState(l); write('aasiom.lang', l); },
     t: (k) => translate(k, lang),
-    theme, setTheme: (t) => { const r = document.documentElement; r.classList.add('theme-anim'); setThemeState(t); write('aasiom.theme', t); window.setTimeout(() => r.classList.remove('theme-anim'), 450); },
+    theme, setTheme: (t) => { const r = document.documentElement; r.classList.add('theme-anim'); setThemeState(t); setSkyChoice(null); writeSkyChoice(null); write('aasiom.theme', t); window.setTimeout(() => r.classList.remove('theme-anim'), 450); },
+    sky,
     textScale, setTextScale: (n) => { setTextScaleState(n); write('aasiom.textScale', n); },
     online, paletteOpen, setPaletteOpen, shortcutsOpen, setShortcutsOpen,
-  }), [session, signIn, signOut, lang, theme, textScale, online, paletteOpen, shortcutsOpen]);
+  }), [session, signIn, signOut, lang, theme, sky, textScale, online, paletteOpen, shortcutsOpen]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

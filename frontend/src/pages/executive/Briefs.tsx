@@ -120,9 +120,9 @@ export function Briefing() {
 
         <div className="space-y-4">
           <Card className="overflow-hidden">
-            <div className="bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-4 text-white">
-              <p className="flex items-center gap-2 text-sm font-bold"><Sparkles className="h-4 w-4" /> AI summary</p>
-              <p className="text-xs text-white/80">Optional · verify against the list · cites records</p>
+            <div className="border-b border-line px-5 py-4">
+              <p className="flex items-center gap-2 text-sm font-bold"><Sparkles className="h-4 w-4 text-ai" /> AI summary</p>
+              <p className="text-xs text-muted">Optional · verify against the list · cites records</p>
             </div>
             <div className="p-5">
               {!aiEnabled() ? <InfoNote tone="amber">AI summary off — showing deterministic text only.</InfoNote> :

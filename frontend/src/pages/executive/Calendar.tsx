@@ -160,7 +160,7 @@ export default function CalendarPage({ mode = 'exec' }: { mode?: 'exec' | 'pa' }
                           className={cn('absolute inset-x-1 z-[5] overflow-hidden rounded-lg border-l-[3px] px-2 py-1 text-left text-[11px] leading-tight shadow-sm transition hover:z-20 hover:shadow-md', EVENT_STYLE[e.type].cls, e.status === 'proposed' && 'border-dashed opacity-80 ring-1 ring-primary/40')}
                           style={{ top, height: h }}>
                           <p className="truncate font-semibold">{e.type === 'busy' && <Lock className="mr-1 inline h-3 w-3" />}{e.title}</p>
-                          {h > 30 && <p className="truncate opacity-75">{fmtTime(e.start)}–{fmtTime(e.end)}</p>}
+                          {h > 30 && <p className="truncate">{fmtTime(e.start)}–{fmtTime(e.end)}</p>}
                         </button>
                       );
                     })}

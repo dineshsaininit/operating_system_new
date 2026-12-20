@@ -22,12 +22,12 @@ export function PeaceModeSettings() {
         actions={<Button icon={Save} onClick={() => run(api.peace.save(p), 'Settings saved')}>Save</Button>} />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <div className="relative overflow-hidden rounded-t-2xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-800 p-6 text-white">
+          <div className="relative overflow-hidden rounded-t-[1.2rem] bg-[#1B3A6B] p-6 text-[#FFF8EC]">
             <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-            <Moon className="h-8 w-8 text-indigo-200" />
+            <Moon className="h-8 w-8 text-[#D5DAE4]" />
             <p className="mt-3 text-xl font-bold">Peace Mode</p>
-            <p className="text-sm text-indigo-200">Only Interrupt items reach you</p>
-            <div className="mt-4"><Toggle checked={p.enabled} onChange={(v) => setP({ ...p, enabled: v })} label={<span className="text-white">{p.enabled ? 'ON' : 'OFF'}</span>} /></div>
+            <p className="text-sm text-[#D5DAE4]">Only Interrupt items reach you</p>
+            <div className="mt-4 [--primary:133_164_212]"><Toggle checked={p.enabled} onChange={(v) => setP({ ...p, enabled: v })} label={<span className="text-[#FFF8EC]">{p.enabled ? 'ON' : 'OFF'}</span>} /></div>
           </div>
           <div className="space-y-5 p-5">
             <div className="grid grid-cols-2 gap-3">
@@ -50,7 +50,7 @@ export function PeaceModeSettings() {
                 <div className="flex gap-1 rounded-lg bg-surface-2 p-1 ring-1 ring-line">
                   {(['interrupt', 'normal', 'digest'] as Tier[]).map((t) => (
                     <button key={t} disabled={c.fixed} onClick={() => setP({ ...p, categories: p.categories.map((x, j) => (j === i ? { ...x, tier: t } : x)) })}
-                      className={cn('rounded-md px-2.5 py-1 text-xs font-semibold capitalize disabled:cursor-not-allowed', c.tier === t ? (t === 'interrupt' ? 'bg-danger text-white' : t === 'normal' ? 'bg-primary text-on-primary' : 'bg-slate-500 text-white') : 'text-muted')}>{t}</button>
+                      className={cn('rounded-md px-2.5 py-1 text-xs font-semibold capitalize disabled:cursor-not-allowed', c.tier === t ? (t === 'interrupt' ? 'bg-danger text-on-primary' : t === 'normal' ? 'bg-primary text-on-primary' : 'bg-slate-500 text-white') : 'text-muted')}>{t}</button>
                   ))}
                 </div>
               </div>

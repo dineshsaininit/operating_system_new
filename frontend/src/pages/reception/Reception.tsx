@@ -1,6 +1,5 @@
 import { CityScene, sceneIsDark, sceneSky } from '@/components/CityScene';
 import { SkyToggle } from '@/components/Sky';
-import { useSky } from '@/services/sky';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Ticket, CheckCircle2, CornerUpRight, PhoneCall, WifiOff, Wifi, UserCheck, Info, Volume2, ArrowLeft, Building2, Droplets, Construction, Trash2, HeartPulse, Receipt, TreePine, HelpCircle } from 'lucide-react';
@@ -86,9 +85,9 @@ export function ReceptionCheckIn() {
         <div className="space-y-5">
           {issued && (
             <Card className="overflow-hidden border-2 border-ok/40">
-              <div className="bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-center text-white">
+              <div className="bg-[#26684C] p-6 text-center text-[#FFFCF6]">
                 <CheckCircle2 className="mx-auto h-8 w-8" />
-                <p className="mt-2 text-sm font-medium text-emerald-50">Token issued</p>
+                <p className="mt-2 text-sm font-medium text-[#FFFCF6]">Token issued</p>
                 <p className="font-mono text-6xl font-extrabold tracking-tight">{issued.token}</p>
                 <p className="mt-2 text-sm">Estimated wait {issued.waitMin[0]}–{issued.waitMin[1]} min</p>
               </div>
@@ -138,11 +137,11 @@ export function Kiosk() {
     const u = new SpeechSynthesisUtterance(lang === 'mr' ? mr : en); u.lang = SPEECH_LANG[lang]; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
   };
   const L = (en: string, mr: string) => (lang === 'mr' ? mr : en);
-  const sky = useSky();
+  const { sky } = useApp();
   const dark = sceneIsDark(sky.period);
 
   return (
-    <div className={cn('sky-fade relative flex min-h-full flex-col text-ink', dark ? 'sky-dark' : 'sky-light')} style={{ backgroundColor: sceneSky(sky.period, sky.rain) }}>
+    <div className={cn('relative flex min-h-full flex-col text-ink', dark ? 'sky-dark' : 'sky-light')} style={{ backgroundColor: sceneSky(sky.period, sky.rain) }}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
         <Link to="/reception" className="flex items-center gap-2 text-sm text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" />Exit kiosk (staff)</Link>
         <p className="text-sm font-semibold">{L('Office of the Deputy Municipal Commissioner', 'उपायुक्त कार्यालय')}</p>
