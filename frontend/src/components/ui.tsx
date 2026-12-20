@@ -289,14 +289,14 @@ export function StatCard({ label, value, icon: Icon, tone = 'blue', hint, onClic
   };
   const Comp = onClick ? 'button' : 'div';
   return (
-    <Comp onClick={onClick} className={cn('card group relative flex w-full items-start justify-between gap-3 overflow-hidden p-4 text-left lift')}>
-      <div className="min-w-0">
+    <Comp onClick={onClick} className={cn('card group relative flex w-full flex-col-reverse items-start justify-end gap-2 overflow-hidden p-3 text-left lift sm:flex-row sm:justify-between sm:gap-3 sm:p-4')}>
+      <div className="w-full min-w-0 break-words sm:w-auto">
         <p className="text-xs font-medium text-muted">{label}</p>
-        <p className="mt-1.5 text-2xl font-bold tracking-tight text-ink tabular-nums">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
+        <p className="mt-1.5 text-xl font-bold tracking-tight text-ink tabular-nums sm:text-2xl">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
         {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
         {trend}
       </div>
-      <div className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110', ring[tone])}><Icon className="h-5 w-5" /></div>
+      <div className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 sm:h-10 sm:w-10', ring[tone])}><Icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
       <span className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full bg-current opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-[0.07]" />
     </Comp>
   );

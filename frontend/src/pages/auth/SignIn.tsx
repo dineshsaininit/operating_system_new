@@ -89,9 +89,9 @@ export default function SignIn() {
 
       {/* Form panel */}
       <div className="flex flex-col bg-surface">
-        <div className="flex items-center justify-between border-b border-line px-6 py-3 text-xs">
-          <div className="flex items-center gap-2"><span className="rounded-full bg-amber-400/15 px-2.5 py-1 font-bold text-amber-700 dark:text-amber-300">SYNTHETIC DATA</span><BackendStatusPill /></div>
-          <div className="flex items-center gap-4 font-medium text-muted">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3 text-xs sm:px-6">
+          <div className="flex min-w-0 items-center gap-2"><span className="shrink-0 whitespace-nowrap rounded-full bg-amber-400/15 px-2.5 py-1 font-bold text-amber-700 dark:text-amber-300">SYNTHETIC DATA</span><BackendStatusPill /></div>
+          <div className="hidden items-center gap-4 font-medium text-muted sm:flex">
             <Link to="/public/request" className="flex items-center gap-1.5 hover:text-primary"><Globe className="h-3.5 w-3.5" />Request a meeting</Link>
             <Link to="/public/status" className="flex items-center gap-1.5 hover:text-primary"><Ticket className="h-3.5 w-3.5" />Visitor status</Link>
           </div>

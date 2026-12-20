@@ -609,9 +609,6 @@ export const api = {
     addHolding: (h: Omit<Holding, 'id'>) => call({ method: 'POST', path: '/private/holdings', body: h }, () => { db.holdings.push({ ...h, id: uid('H') }); }),
     liabilities: () => call({ method: 'GET', path: '/private/liabilities' }, () => ({ loans: db.liabilities, policies: db.policies })),
     vault: () => call({ method: 'GET', path: '/private/vault' }, () => db.vault),
-    addVaultFile: (folderId: string, name: string, sizeKb: number) => call({ method: 'POST', path: `/private/vault/${folderId}/files`, body: { name, sizeKb } }, () => {
-      const f = db.vault.find((x) => x.id === folderId); if (f) f.files.push({ name, sizeKb, addedAt: new Date().toISOString() });
-    }),
     family: () => call<FamilyEvent[]>({ method: 'GET', path: '/private/family-events' }, () => db.familyEvents),
     addFamilyEvent: (e: Omit<FamilyEvent, 'id'>) => call({ method: 'POST', path: '/private/family-events', body: e }, () => {
       db.familyEvents.push({ ...e, id: uid('FE') });
