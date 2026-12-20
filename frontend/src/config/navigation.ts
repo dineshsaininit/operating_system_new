@@ -5,10 +5,12 @@ import {
   Map, FileBarChart, Scale, Landmark, Siren, ScrollText, Search, Camera, ArrowRightLeft, ShieldCheck, Settings2,
   FileSearch, DatabaseBackup, Activity, UserCircle, MonitorSmartphone, Wallet, Shield, Vault, CalendarHeart,
   Receipt, FileCheck2, Mail, ClipboardCheck, HeartHandshake, LineChart, ConciergeBell, Contact,
-  FolderKanban, Megaphone, Ellipsis,
+  FolderKanban, Megaphone, Ellipsis, Briefcase, Home, BookOpen,
 } from 'lucide-react';
 import type { Environment, Release, RoleId } from '@/types';
 import type { StringKey } from '@/i18n/strings';
+import type { Area } from '@/shared/business/types';
+import { PRIVATE_ROLES, isPrivateRole } from '@/config/accounts';
 
 export interface NavItem {
   key: string;
@@ -22,6 +24,8 @@ export interface NavItem {
   env: Environment;
   badge?: 'decide' | 'inbox' | 'queue' | 'notifications';
   keywords?: string;
+  /** Private business pages: shown to staff only when /me gives them one of these areas. */
+  areas?: Area[];
 }
 
 export interface NavSection { title: string; env: Environment; items: NavItem[] }
@@ -125,8 +129,15 @@ export const NAV: NavSection[] = [
   },
 ];
 
+/** Owner and business staff both use the private app; staff see only the business areas /me gives them. */
+const OWNER: RoleId[] = ['ROLE-11'];
+const PRIVATE: RoleId[] = [...PRIVATE_ROLES];
+
 export const PRIVATE_NAV: NavItem[] = [
-  { key: 'p-dash', path: '/private', label: 'Due soon', icon: LayoutDashboard, roles: ['ROLE-11'], release: 'PT', screen: 'SCR-47', env: 'private' },
+  { key: 'p-dash', path: '/private', label: 'Due soon', icon: LayoutDashboard, roles: OWNER, release: 'PT', screen: 'SCR-47', env: 'private' },
+  { key: 'p-business', path: '/private/business', label: 'Businesses', icon: Briefcase, roles: PRIVATE, release: 'PT', screen: 'NEW', env: 'private', areas: ['civil', 'billboard'] },
+  { key: 'p-property', path: '/private/property', label: 'Property', icon: Home, roles: PRIVATE, release: 'PT', screen: 'NEW', env: 'private', areas: ['property'] },
+  { key: 'p-books', path: '/private/books', label: 'Books', icon: BookOpen, roles: PRIVATE, release: 'PT', screen: 'NEW', env: 'private', areas: ['books'] },
   { key: 'p-holdings', path: '/private/holdings', label: 'Holdings & assets', icon: Wallet, roles: ['ROLE-11'], release: 'PT', screen: 'SCR-48', env: 'private' },
   { key: 'p-liab', path: '/private/liabilities', label: 'Loans & insurance', icon: Shield, roles: ['ROLE-11'], release: 'PT', screen: 'SCR-49', env: 'private' },
   { key: 'p-vault', path: '/private/vault', label: 'Document vault', icon: Vault, roles: ['ROLE-11'], release: 'PT', screen: 'SCR-50', env: 'private' },
@@ -151,12 +162,13 @@ export const ROLE_META: Record<RoleId, { name: string; short: string; home: stri
   'ROLE-11': { name: 'Personal Environment Owner', short: 'Private', home: '/private', color: 'from-purple-500 to-fuchsia-700', description: 'Separate private app — own keys and store' },
   'ROLE-12': { name: 'Visitor (public)', short: 'Visitor', home: '/public/request', color: 'from-cyan-500 to-sky-600', description: 'Request a meeting, check token status' },
   'ROLE-13': { name: 'Designated Family Member', short: 'Family', home: '/', color: 'from-gray-400 to-gray-500', description: 'Deferred feature — no access in any release' },
+  'ROLE-14': { name: 'Private business staff', short: 'Business staff', home: '/private', color: 'from-purple-400 to-purple-700', description: 'Only the business areas the owner has given' },
 };
 
 export function canAccess(role: RoleId, path: string): boolean {
   const clean = path.split('#')[0];
   const always = ['/notifications', '/account', '/denied'];
-  if (always.some((p) => clean.startsWith(p))) return role !== 'ROLE-11' && role !== 'ROLE-12';
+  if (always.some((p) => clean.startsWith(p))) return !isPrivateRole(role) && role !== 'ROLE-12';
   const match = ALL_NAV_ITEMS
     .filter((i) => clean === i.path.split('#')[0] || clean.startsWith(i.path.split('#')[0] + '/'))
     .sort((a, b) => b.path.length - a.path.length)[0];

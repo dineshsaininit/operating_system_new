@@ -34,6 +34,11 @@ const users: User[] = [
   { id: 'U-10', name: 'V. Menon (synthetic)', post: 'Security Auditor', role: 'ROLE-10', scope: 'Audit (read-only)', mfa: 'passkey', devices: 1, lastSignIn: minutesAgo(4300), status: 'active' },
   { id: 'U-11', name: 'A. Deshmukh — private (synthetic)', post: 'Personal Environment Owner', role: 'ROLE-11', scope: 'Private app', mfa: 'passkey', devices: 1, lastSignIn: minutesAgo(1440), status: 'active' },
   { id: 'U-12', name: 'J. Fernandes (synthetic)', post: 'Junior Engineer, Ward W1', role: 'ROLE-05', scope: 'Ward W1', mfa: 'otp-app', devices: 0, lastSignIn: minutesAgo(20000), status: 'deactivated' },
+  // Staff of the owner's private businesses: they sign in to the private app and see only what the owner granted.
+  { id: 'U-13', name: 'R. Gokhale (synthetic)', post: 'Civil project manager', role: 'ROLE-14', scope: 'One civil project', mfa: 'otp-app', devices: 1, lastSignIn: minutesAgo(600), status: 'active' },
+  { id: 'U-14', name: 'S. Naik (synthetic)', post: 'Billboard firm manager', role: 'ROLE-14', scope: 'One billboard firm', mfa: 'otp-app', devices: 1, lastSignIn: minutesAgo(900), status: 'active' },
+  { id: 'U-15', name: 'P. Joshi (synthetic)', post: 'Accountant', role: 'ROLE-14', scope: 'Books of the civil company', mfa: 'otp-app', devices: 1, lastSignIn: minutesAgo(400), status: 'active' },
+  { id: 'U-16', name: 'K. Bhatt (synthetic)', post: 'Chartered accountant', role: 'ROLE-14', scope: 'Books of the civil company (review)', mfa: 'otp-app', devices: 1, lastSignIn: minutesAgo(2000), status: 'active' },
 ];
 
 const calendar: CalendarEvent[] = [
@@ -440,7 +445,12 @@ const STORE_KEY = 'aasiom.mockdb.v1';
 function load(): MockDb {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) return { ...fresh, ...JSON.parse(raw) } as MockDb;
+    if (raw) {
+      const saved = { ...fresh, ...JSON.parse(raw) } as MockDb;
+      // Accounts added since this browser saved its copy (such as U-13 to U-16) are joined in, never lost.
+      saved.users = [...saved.users, ...fresh.users.filter((u) => !saved.users.some((x) => x.id === u.id))];
+      return saved;
+    }
   } catch { /* storage unavailable or corrupt — use fresh data */ }
   return fresh;
 }

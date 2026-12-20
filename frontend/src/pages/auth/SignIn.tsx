@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Lock, Globe, Ticket, Eye, EyeOff, Loader2, LogIn, MonitorSmartphone, Info } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { ROLE_META } from '@/config/navigation';
-import { ACCOUNT_USERNAMES } from '@/config/accounts';
+import { ACCOUNT_USERNAMES, isPrivateRole } from '@/config/accounts';
 import { cn } from '@/lib/utils';
 import { SkyToggle } from '@/components/Sky';
 import { CityScene, sceneIsDark, sceneSky } from '@/components/CityScene';
@@ -202,7 +202,7 @@ export default function SignIn() {
                     </li>
                   ))}
                 </ul>
-                {demo.accounts.some((a) => a.role === 'ROLE-11') && <p className="mt-3 text-sm text-priv">{t('privateNote')}</p>}
+                {demo.accounts.some((a) => isPrivateRole(a.role)) && <p className="mt-3 text-sm text-priv">{t('privateNote')}</p>}
               </section>
             )}
 

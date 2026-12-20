@@ -12,7 +12,7 @@ const history = (s: Business, p: Person, entity: string, area: Area) => s.histor
 export function viewMe(s: Business, p: Person) {
   const areas: Area[] = ['civil', 'billboard', 'property', 'books'];
   const fits = (kind: string, a: Area) => a === 'books' ? kind !== 'self' : a === 'property' ? true : a === kind;
-  const companies = s.entities.map((e) => ({ ...e, areas: areas.filter((a) => fits(e.kind, a) && can(s, p, e.id, a) && (p.duty !== 'owner' || a !== 'books' || s.journals.some((j) => j.entity === e.id)) && (p.duty !== 'owner' || a !== 'property' || [...s.parcels, ...s.flats].some((x) => x.shares.some((h) => h.holder === e.id)))) })).filter((e) => e.areas.length);
+  const companies = s.entities.map((e) => ({ ...e, areas: areas.filter((a) => fits(e.kind, a) && can(s, p, e.id, a) && (p.duty !== 'owner' || a !== 'property' || ['property', 'self'].includes(e.kind) || [...s.parcels, ...s.flats].some((x) => x.shares.some((h) => h.holder === e.id)))) })).filter((e) => e.areas.length);
   return { person: p, companies };
 }
 
@@ -74,6 +74,7 @@ export function viewBank(s: Business, p: Person, entity: string, today: string) 
     rows: s.bankRows.filter((r) => ids.has(r.account)).sort((a, b) => b.on.localeCompare(a.on)),
     settlements: s.settlements.filter((x) => x.entity === entity),
     payments: s.payments.filter((x) => x.entity === entity).map((x) => { const v = s.vendors.find((k) => k.id === x.vendor); return { ...x, payee: v?.name ?? '', ending: v?.account ?? '', payeeCheck: v?.payeeCheck ?? 'unverified', expired: x.validTo < today && !['paid', 'void'].includes(x.state), prepared: name(x.preparedBy), reviewed: name(x.reviewedBy), signed: name(x.signedBy) }; }).reverse(),
+    payees: s.vendors.filter((v) => v.entity === entity).map((v) => ({ id: v.id, name: v.name, payeeCheck: v.payeeCheck })),
     payableBills: s.bills.filter((b) => b.status === 'approved' && s.projects.find((k) => k.id === b.project)?.entity === entity && !s.payments.some((x) => x.bill === b.id && x.state !== 'void')).map((b) => ({ id: b.id, invoiceNo: b.invoiceNo, amount: b.amount, payee: s.vendors.find((v) => v.id === b.vendor)?.name ?? '' })),
     chart: s.accounts, journals: s.journals.filter((j) => j.entity === entity).slice(-60).reverse(),
     lockedTo: s.locks[entity] ?? null,
@@ -97,7 +98,7 @@ export function viewWaiting(s: Business, p: Person, today: string): Waiting[] {
   for (const x of s.statements) if (x.status === 'quarantined') out.push({ code: 'statement_held', level: 'amber', entity: s.bankAccounts.find((a) => a.id === x.account)!.entity, area: 'books', name: x.file });
   for (const x of s.settlements) if (x.state === 'review') out.push({ code: 'match_review', level: 'amber', entity: x.entity, area: 'books', name: x.providerRef, amount: x.gross - x.fee });
   for (const x of s.payments) { const n = s.vendors.find((v) => v.id === x.vendor)!.name; if (x.state === 'reviewed') out.push({ code: 'sign_payment', level: 'amber', entity: x.entity, area: 'books', name: n, amount: x.amount }); if (x.state === 'unknown') out.push({ code: 'check_bank', level: 'red', entity: x.entity, area: 'books', name: n, amount: x.amount }); }
-  for (const x of s.parcels) if (x.title === 'disputed') out.push({ code: 'disputed', level: 'red', entity: x.shares[0].holder, area: 'property', name: x.name });
+  for (const x of s.parcels) if (x.title === 'disputed') { const own = x.shares.find((h) => can(s, p, h.holder, 'property')); if (own) out.push({ code: 'disputed', level: 'red', entity: own.holder, area: 'property', name: x.name }); }
   for (const d of s.dues) if (d.kind === 'rent' && d.dueOn < today && dueLeft(d) > 0) { const f = s.flats.find((k) => k.id === d.asset); out.push({ code: 'rent_late', level: 'red', entity: d.entity, area: 'property', name: f ? `${f.building}, ${f.unit}` : '', amount: dueLeft(d), on: d.dueOn }); }
   for (const l of s.leases) if (l.status === 'needs_review') { const f = s.flats.find((k) => k.id === l.flat)!; out.push({ code: 'lease_review', level: 'amber', entity: f.shares[0].holder, area: 'property', name: `${f.building}, ${f.unit}` }); }
   // A project manager sees only the projects granted to them, not the names or overruns of the others.

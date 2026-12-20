@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { ROLE_META, canAccess } from '@/config/navigation';
+import { isPrivateRole } from '@/config/accounts';
 import AppShell from '@/components/layout/AppShell';
 
 const SignIn = lazy(() => import('@/pages/auth/SignIn'));
@@ -94,6 +95,9 @@ const Vault = named(priv, 'Vault');
 const FamilyCalendar = named(priv, 'FamilyCalendar');
 const ComplianceReminders = named(priv, 'ComplianceReminders');
 const ExpensesTax = named(priv, 'ExpensesTax');
+const Businesses = lazy(() => import('@/pages/private/business/Businesses'));
+const PropertyPage = lazy(() => import('@/pages/private/business/Property'));
+const BooksPage = lazy(() => import('@/pages/private/business/Books'));
 
 function PageLoader() {
   return <div className="grid min-h-[50vh] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
@@ -104,7 +108,7 @@ function Guard({ children }: { children: ReactNode }) {
   const { session } = useApp();
   const loc = useLocation();
   if (!session) return <Navigate to="/signin" replace state={{ from: loc.pathname }} />;
-  if (session.user.role === 'ROLE-11') return <Navigate to="/private" replace />;
+  if (isPrivateRole(session.user.role)) return <Navigate to="/private" replace />;
   if (!canAccess(session.user.role, loc.pathname)) return <AccessDenied />;
   return <>{children}</>;
 }
@@ -112,7 +116,7 @@ function Guard({ children }: { children: ReactNode }) {
 function PrivateGuard({ children }: { children: ReactNode }) {
   const { session } = useApp();
   if (!session) return <Navigate to="/signin" replace />;
-  if (session.user.role !== 'ROLE-11') return <Navigate to="/denied" replace />; // official accounts can never open the Private app
+  if (!isPrivateRole(session.user.role)) return <Navigate to="/denied" replace />; // official accounts can never open the Private app
   return <>{children}</>;
 }
 
@@ -135,6 +139,9 @@ export default function App() {
         {/* Separate Private app */}
         <Route path="/private" element={<PrivateGuard><PrivateShell /></PrivateGuard>}>
           <Route index element={<S><PrivateDashboard /></S>} />
+          <Route path="business" element={<S><Businesses /></S>} />
+          <Route path="property" element={<S><PropertyPage /></S>} />
+          <Route path="books" element={<S><BooksPage /></S>} />
           <Route path="holdings" element={<S><Holdings /></S>} />
           <Route path="liabilities" element={<S><Liabilities /></S>} />
           <Route path="vault" element={<S><Vault /></S>} />
@@ -144,7 +151,7 @@ export default function App() {
         </Route>
 
         {/* Official app */}
-        <Route element={session ? <AppShell /> : <Navigate to="/signin" replace />}>
+        <Route element={!session ? <Navigate to="/signin" replace /> : isPrivateRole(session.user.role) ? <Navigate to="/private" replace /> : <AppShell />}>
           <Route path="/exec/today" element={<Guard><S><Today /></S></Guard>} />
           <Route path="/exec/cases" element={<Guard><S><CasesList /></S></Guard>} />
           <Route path="/exec/cases/:id" element={<Guard><S><CaseDetail /></S></Guard>} />
