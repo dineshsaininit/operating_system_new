@@ -363,7 +363,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
             <div ref={notifRef} className="relative">
               <button onClick={() => setNotifOpen((v) => !v)} className={cn('relative rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink sm:p-2.5', bigText ? 'p-1.5' : 'p-2.5')} aria-label={`Notifications, ${counts.notifications} unread`}>
                 <Bell key={counts.notifications} className={cn('h-5 w-5', counts.notifications > 0 && 'animate-wiggle')} />
-                {counts.notifications > 0 && <><span className="absolute right-1.5 top-1.5 h-4 w-4 animate-ping-soft rounded-full bg-danger/60" /><span className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-bold text-white ring-2 ring-surface">{counts.notifications}</span></>}
+                {counts.notifications > 0 && <><span className="absolute right-1.5 top-1.5 h-4 w-4 animate-ping-soft rounded-full bg-danger/60" /><span className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-bold text-on-primary ring-2 ring-surface">{counts.notifications}</span></>}
               </button>
               {notifOpen && <NotificationPopover counts={counts} onClose={() => setNotifOpen(false)} />}
             </div>

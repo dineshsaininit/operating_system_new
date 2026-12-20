@@ -91,7 +91,7 @@ export default function Ask() {
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {msgs.length === 0 ? (
             <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center text-center">
-              <div className="grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br from-orange-400 to-amber-500 text-white shadow-lg shadow-orange-500/30"><Sparkles className="h-8 w-8" /></div>
+              <div className="clay-tile face-clay h-16 w-16 rounded-3xl"><Sparkles className="h-8 w-8" /></div>
               <h2 className="mt-4 text-xl font-bold">How can I help, {session?.user.name.split(' ')[0]}?</h2>
               <p className="mt-1 text-sm text-muted">I only see what your role may see, and I cite the records I used.</p>
               <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
@@ -104,7 +104,7 @@ export default function Ask() {
             <div className="mx-auto max-w-3xl space-y-5">
               {msgs.map((m, i) => (
                 <div key={i} className={cn('flex gap-3', m.role === 'user' && 'flex-row-reverse')}>
-                  <div className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', m.role === 'user' ? 'bg-primary text-on-primary' : m.refused ? 'bg-red-500/10 text-danger' : 'bg-gradient-to-br from-orange-400 to-amber-500 text-white')}>
+                  <div className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', m.role === 'user' ? 'bg-primary text-on-primary' : m.refused ? 'bg-red-500/10 text-danger' : 'clay-tile face-clay')}>
                     {m.role === 'user' ? <User2 className="h-4 w-4" /> : m.refused ? <ShieldAlert className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                   </div>
                   <div className={cn('max-w-[85%] animate-fade-up rounded-2xl px-4 py-3 text-sm leading-relaxed', m.role === 'user' ? 'rounded-tr-sm bg-primary text-on-primary' : 'rounded-tl-sm bg-surface-2 ring-1 ring-line')}>
@@ -125,7 +125,7 @@ export default function Ask() {
               ))}
               {thinking && (
                 <div className="flex gap-3">
-                  <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-orange-400 to-amber-500 text-white"><Bot className="h-4 w-4" /></div>
+                  <div className="clay-tile face-clay h-8 w-8 rounded-full"><Bot className="h-4 w-4" /></div>
                   <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm bg-surface-2 px-4 py-3 text-sm text-muted ring-1 ring-line"><Loader2 className="h-4 w-4 animate-spin" /> Thinking…</div>
                 </div>
               )}

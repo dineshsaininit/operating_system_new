@@ -9,12 +9,12 @@ import type { DecideItem, DecideType } from '@/types';
 import { cn, daysBetween, relative } from '@/lib/utils';
 
 const TYPE_META: Record<DecideType, { label: string; icon: typeof Gavel; tone: string; approve: string; reject: string; done: string }> = {
-  appointment: { label: 'Appointment', icon: CalendarClock, tone: 'from-teal-400 to-emerald-600', approve: 'Approve', reject: 'Decline', done: 'Appointment approved' },
-  draft: { label: 'Draft send', icon: FileSignature, tone: 'from-orange-400 to-amber-600', approve: 'Approve send', reject: 'Reject', done: 'Send approved' },
-  minutes: { label: 'Minutes', icon: NotebookPen, tone: 'from-blue-400 to-indigo-600', approve: 'Approve', reject: 'Return', done: 'Minutes approved' },
-  verification: { label: 'Verification', icon: ShieldCheck, tone: 'from-green-400 to-emerald-600', approve: 'Verify', reject: 'Reopen', done: 'Task verified' },
-  extension: { label: 'Extension', icon: Hourglass, tone: 'from-purple-400 to-fuchsia-600', approve: 'Grant', reject: 'Refuse', done: 'Extension granted' },
-  'emergency-message': { label: 'Emergency message', icon: Gavel, tone: 'from-red-400 to-rose-600', approve: 'Approve', reject: 'Reject', done: 'Message approved' },
+  appointment: { label: 'Appointment', icon: CalendarClock, tone: 'face-green', approve: 'Approve', reject: 'Decline', done: 'Appointment approved' },
+  draft: { label: 'Draft send', icon: FileSignature, tone: 'face-clay', approve: 'Approve send', reject: 'Reject', done: 'Send approved' },
+  minutes: { label: 'Minutes', icon: NotebookPen, tone: 'face-navy', approve: 'Approve', reject: 'Return', done: 'Minutes approved' },
+  verification: { label: 'Verification', icon: ShieldCheck, tone: 'face-green', approve: 'Verify', reject: 'Reopen', done: 'Task verified' },
+  extension: { label: 'Extension', icon: Hourglass, tone: 'face-brass', approve: 'Grant', reject: 'Refuse', done: 'Extension granted' },
+  'emergency-message': { label: 'Emergency message', icon: Gavel, tone: 'face-red', approve: 'Approve', reject: 'Reject', done: 'Message approved' },
 };
 
 export default function Decide() {
@@ -60,7 +60,7 @@ export default function Decide() {
             return (
               <Card key={item.id} className="flex flex-col overflow-hidden lift">
                 <div className="flex items-start gap-4 p-5">
-                  <div className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white shadow', m.tone)}><m.icon className="h-5 w-5" /></div>
+                  <div className={cn('clay-tile h-11 w-11 shrink-0 rounded-2xl', m.tone)}><m.icon className="h-5 w-5" /></div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-[15px] font-semibold">{item.title}</p>

@@ -5,29 +5,29 @@
 /* ───────── Design tokens (RGB triplets so Tailwind alpha works) ───────── */
 /* Warm paper and navy. Every text colour here keeps at least 4.5:1 on bg, surface and surface-2. */
 :root {
-  --bg: 243 237 225;
-  --surface: 255 252 246;
-  --surface-2: 248 243 233;
-  --line: 224 214 196;
+  --bg: 213 207 194;
+  --surface: 230 224 211;
+  --surface-2: 221 214 200;
+  --line: 192 182 163;
   --ink: 20 34 61;
-  --muted: 88 92 104;
+  --muted: 62 67 80;
   --primary: 27 58 107;   /* navy */
-  --primary-soft: 221 228 238;
+  --primary-soft: 203 211 222;
   --on-primary: 255 252 246;
   --exec: 27 58 107;
-  --gov: 38 104 76;       /* green */
-  --priv: 147 51 234;     /* purple — Private */
-  --ai: 234 88 12;        /* orange — AI & automation */
-  --danger: 185 28 28;    /* red — approval gate / prohibited */
-  --warn: 154 82 0;
-  --ok: 38 104 76;
-  --brass: 150 112 40;
+  --gov: 30 86 62;       /* green */
+  --priv: 118 62 96;      /* plum — Private */
+  --ai: 136 60 26;        /* terracotta — AI & automation */
+  --danger: 160 24 24;    /* red — approval gate / prohibited */
+  --warn: 126 64 0;
+  --ok: 30 86 62;
+  --brass: 128 94 32;
   --clay-shadow: 110 84 44;
-  --clay-hi: 255 255 255;
+  --clay-hi: 244 239 228;
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
-  --grid: #e5e7eb;
+  --grid: #cdc6b8;
   color-scheme: light;
 }
 .dark {
@@ -42,9 +42,9 @@
   --on-primary: 12 22 42;
   --exec: 150 181 230;
   --gov: 110 196 150;
-  --priv: 192 132 252;
-  --ai: 251 146 60;
-  --danger: 248 113 113;
+  --priv: 214 166 194;
+  --ai: 239 160 120;
+  --danger: 240 132 120;
   --warn: 240 182 84;
   --ok: 110 196 150;
   --brass: 214 176 100;
@@ -78,7 +78,9 @@ html:is(:lang(mr), :lang(hi)) :is(h1, h2, h3, .font-display) { line-height: 1.3;
 :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 2px; border-radius: 6px; }
 
 @layer components {
-  .card { @apply rounded-2xl border border-line bg-surface shadow-card transition-[box-shadow,border-color,transform] duration-300; }
+  .city-scene { @apply relative isolate select-none overflow-hidden; }
+  .city-scene > svg { @apply absolute inset-0 block h-full w-full; overflow: visible; will-change: transform; }
+  .card { @apply rounded-[1.25rem] border border-line/70 bg-surface shadow-card transition-[box-shadow,border-color,transform] duration-300; }
   /* Hover lift with a soft accent glow - add to any interactive card */
   .lift { @apply transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_18px_40px_-18px_rgb(var(--primary)/0.45)]; }
   .text-gradient { @apply text-primary; }
@@ -121,12 +123,26 @@ html:is(:lang(mr), :lang(hi)) :is(h1, h2, h3, .font-display) { line-height: 1.3;
   /* Paper button for fixed-colour surfaces (the front page doors): same in both themes. */
   .clay-btn-paper {
     color: #14223D;
-    background: linear-gradient(180deg, #FFFCF6 0%, #F1E9DA 100%);
-    box-shadow: inset 1.5px 2px 0 rgb(255 255 255 / .9), inset 0 -3px 0 rgb(110 84 44 / .12), 0 8px 16px -8px rgb(0 0 0 / .45);
+    background: linear-gradient(180deg, #EFE9DC 0%, #E0D7C5 100%);
+    box-shadow: inset 1.5px 2px 0 rgb(255 255 255 / .5), inset 0 -3px 0 rgb(110 84 44 / .12), 0 8px 16px -8px rgb(0 0 0 / .45);
   }
   .dark .clay-btn-cream { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .08), inset 0 -3px 0 rgb(0 0 0 / .25), 0 8px 16px -10px rgb(0 0 0 / .6); }
+  /* Small clay tile behind a white icon: the same six faces on every page. */
+  .clay-tile {
+    --clay-face: 27 58 107;
+    @apply grid place-items-center;
+    color: #FFFCF6;
+    background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--clay-face)) 86%, white) 0%, rgb(var(--clay-face)) 70%);
+    box-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / .28), inset 0 -2px 0 rgb(0 0 0 / .16), 0 6px 12px -6px rgb(var(--clay-shadow) / .55);
+  }
+  .dark .clay-tile { --clay-face: 58 92 150; }
+  .clay-tile.face-green, .dark .clay-tile.face-green { --clay-face: 38 104 76; }
+  .clay-tile.face-clay, .dark .clay-tile.face-clay { --clay-face: 160 74 34; }
+  .clay-tile.face-brass, .dark .clay-tile.face-brass { --clay-face: 138 100 34; }
+  .clay-tile.face-plum, .dark .clay-tile.face-plum { --clay-face: 118 62 96; }
+  .clay-tile.face-red, .dark .clay-tile.face-red { --clay-face: 160 38 34; }
   .input {
-    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70
+    @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70
            transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:opacity-60;
   }
   .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted; }
@@ -166,6 +182,12 @@ html:is(:lang(mr), :lang(hi)) :is(h1, h2, h3, .font-display) { line-height: 1.3;
 html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
   transition: background-color .35s ease, border-color .35s ease, color .25s ease, fill .25s ease !important;
 }
+
+/* Changing the sky blends the finished old page into the finished new one (View Transitions), so nothing is repainted
+   colour by colour. Browsers without it, and reduced motion, change at once. */
+::view-transition { pointer-events: none; }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1.1s; animation-timing-function: ease-in-out; }
+::view-transition-group(*) { animation-duration: 1.1s; animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
 
 /* Page transition: every route mounts with a gentle rise */
 .page-enter { animation: page-in .45s cubic-bezier(.2,.8,.2,1) both; }
@@ -212,16 +234,66 @@ button:not(:disabled):active { transform: scale(.97); }
 .route-progress { transform-origin: left; animation: route-progress .7s ease-out forwards; }
 @keyframes route-progress { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(.85); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 
-/* City scene: slow bus, bobbing boat, drifting water, gentle rain */
+/* City scene: slow bus, bobbing boat, drifting water, gentle rain, each on its own layer */
 .city-bus { animation: city-bus 46s linear -17s infinite; }
 @keyframes city-bus { from { transform: translateX(-700px); } to { transform: translateX(1000px); } }
 .city-boat { animation: city-boat 7s ease-in-out infinite alternate; }
 @keyframes city-boat { from { transform: translateY(0); } to { transform: translateY(-4px); } }
 .city-roll { animation: city-roll 16s ease-in-out infinite alternate; }
-@keyframes city-roll { from { transform: translateX(0); } to { transform: translateX(-36px); } }
-.city-rain { animation: city-rain .9s linear infinite; }
-@keyframes city-rain { from { transform: translate(0, -90px); } to { transform: translate(-18px, 0); } }
-@media (prefers-reduced-motion: reduce) { .city-bus, .city-boat, .city-roll, .city-rain { animation: none !important; } }
+@keyframes city-roll { from { transform: translateX(0); } to { transform: translateX(-28px); } }
+.city-rain { --drop-x: 58px; --drop-y: 90px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(transparent 28%, #000 50%); mask-image: linear-gradient(transparent 28%, #000 50%); }
+.city-band .city-rain { --drop-x: 38px; --drop-y: 59px; -webkit-mask-image: none; mask-image: none; }
+.city-rain i {
+  position: absolute; inset: calc(var(--drop-y) * -4) calc(var(--drop-x) * -1) 0 0; will-change: transform;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 90'%3E%3Cpath d='M9 2l-2.5 18M37 38l-2 14M24 66l-2.5 17M51 14l-1.8 12' stroke='%23B9C6DC' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / var(--drop-x) var(--drop-y);
+  animation: city-rain 3.6s linear infinite;
+}
+/* Whole tiles in both directions, so the loop has no jump */
+@keyframes city-rain { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(var(--drop-x) * -1), calc(var(--drop-y) * 4), 0); } }
+
+/* Sun and moon sit on opposite ends of one wheel whose hub is below the water: as one sets, the other rises */
+.city-scene .city-wheel, .city-scene .city-upright { transition: transform 1.9s cubic-bezier(.3, .1, .2, 1), rotate 1.9s cubic-bezier(.3, .1, .2, 1); }
+.sky-set .city-scene .city-wheel { rotate: 88deg; transition: rotate .42s cubic-bezier(.5, 0, .8, .6); }
+/* The sky button on the front page and sign-in arrives once, gently, after the scene */
+.sky-arrive { animation: sky-arrive .6s cubic-bezier(.2, .9, .3, 1) .7s backwards; }
+@keyframes sky-arrive { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+.sky-band {
+  background: linear-gradient(180deg, var(--sky-a), var(--sky-b));
+  box-shadow: inset 2px 2px 1px rgb(255 255 255 / .4), inset -1px -3px 6px rgb(40 40 60 / .1), 0 14px 28px -18px rgb(var(--clay-shadow) / .55), 0 2px 5px rgb(var(--clay-shadow) / .1);
+}
+.sky-dark.sky-band { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .14), 0 14px 28px -16px rgb(10 16 36 / .7); }
+/* Words on the sky: stronger greys and reds than on paper, so they stay above 4.5:1 */
+.sky-light { --ink: 20 34 61; --muted: 38 49 76; --danger: 127 29 29; --warn: 104 52 0; }
+.sky-dark { --ink: 255 248 236; --muted: 228 221 208; --danger: 255 210 210; --warn: 250 212 140; --primary: 205 222 250; }
+.sky-light .badge { background: rgb(236 230 218 / .94); }
+.sky-dark .badge { background: rgb(18 29 52 / .85); }
+/* Paper card on the sky (kiosk): always the light tokens */
+.kiosk-paper { --ink: 20 34 61; --muted: 62 67 80; --line: 192 182 163; --surface-2: 221 214 200; --primary: 27 58 107; --danger: 160 24 24; --ok: 30 86 62; color: rgb(var(--ink)); background: linear-gradient(180deg, #EBE5D8, #E2DBCB); box-shadow: 0 18px 36px -18px rgb(10 16 36 / .6); }
+/* Very large text on a phone: buttons in the band wrap instead of widening the page */
+@media (max-width: 767px) { .sky-words button, .sky-words a { max-width: 100%; height: auto; min-height: 2.25rem; white-space: normal; } .sky-words > *, .sky-words > * > * { min-width: 0; max-width: 100%; } }
+.sky-words { padding: 1rem 1.1rem .5rem; }
+.sky-scene { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; overflow: hidden; border-radius: 0 0 1.5rem 1.5rem; pointer-events: none; }
+.sky-band { padding-bottom: max(104px, 5.5rem); }
+.sky-toggle { min-height: 2.75rem; padding-inline: .9rem; gap: .4rem; font-size: .9rem; border-radius: 999px; }
+@media (min-width: 768px) {
+  .sky-band { padding-bottom: 0; min-height: 9.5rem; display: flex; align-items: center; }
+  .sky-words { padding: 1.4rem 1.6rem; width: 56%; }
+  .sky-toggle { min-height: 3rem; padding-inline: 1.1rem; font-size: 1rem; }
+  .sky-scene { left: 48%; top: 0; height: auto; border-radius: 0 1.5rem 1.5rem 0; max-height: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
+}
+@media print { .sky-band { background: none; box-shadow: none; padding-bottom: 0; } .sky-scene { display: none; } }
+
+/* Sign-in: the two sides change places when the sky is cleared */
+@media (min-width: 1024px) {
+  .signin { overflow-x: clip; }
+  html.sky-turn .signin-scene { view-transition-name: signin-scene; }
+  html.sky-turn .signin-form { view-transition-name: signin-form; }
+  .signin-swapped .signin-scene { transform: translateX(90.909%); }
+  .signin-swapped .signin-form { transform: translateX(-110%); }
+}
+
+@media (prefers-reduced-motion: reduce) { .city-bus, .city-boat, .city-roll, .city-rain i { animation: none !important; } }
 
 /* Accessibility: honour reduced motion everywhere */
 @media (prefers-reduced-motion: reduce) {

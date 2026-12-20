@@ -12,30 +12,32 @@ import { AXIS, ChartCard, ChartTooltip, GRID, SERIES } from '@/components/charts
 import { SyntheticStrip } from '@/components/layout/AppShell';
 import { BackendStatusPill } from '@/components/BackendStatus';
 import { cn, daysBetween, downloadCsv, fmtDate, fmtDateTime, fmtTime, inr } from '@/lib/utils';
+import { CityScene, sceneSky } from '@/components/CityScene';
+import { SkyToggle } from '@/components/Sky';
 import type { Holding } from '@/types';
 
 /** The Private app is a separate environment: own identity, own keys, own store. It never reads official data. */
 export function PrivateShell() {
-  const { signOut, theme, setTheme } = useApp();
+  const { signOut, sky, setTheme } = useApp();
   const nav = useNavigate();
   const [unlocked, setUnlocked] = useState(() => { try { return sessionStorage.getItem('aasiom.private.unlocked') === '1'; } catch { return false; } });
   if (!unlocked) return <PrivateUnlock onUnlock={() => { try { sessionStorage.setItem('aasiom.private.unlocked', '1'); } catch { /* ignore */ } setUnlocked(true); }} />;
   return (
     <div className="min-h-full bg-bg">
       <SyntheticStrip />
-      <header className="sticky top-0 z-20 bg-gradient-to-r from-[#2a1145] via-[#3b1764] to-[#4c1d7a] text-white shadow-lg">
+      <header className="sticky top-0 z-20 bg-[#14223D] text-[#FFF8EC] shadow-lg">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <div className="flex items-center gap-2.5"><div className="grid h-9 w-9 place-items-center rounded-xl bg-white/15"><ShieldCheck className="h-5 w-5" /></div><div><p className="text-sm font-bold">Private Wealth & Life</p><p className="text-[10px] uppercase tracking-wider text-purple-200">Separate app · own keys</p></div></div>
+          <div className="flex items-center gap-2.5"><div className="grid h-9 w-9 place-items-center rounded-xl bg-white/15"><ShieldCheck className="h-5 w-5" /></div><div><p className="text-sm font-bold">Private Wealth & Life</p><p className="text-[10px] uppercase tracking-wider text-[#D5DAE4]">Separate app · own keys</p></div></div>
           <div className="ml-auto flex items-center gap-1">
             <BackendStatusPill variant="dark" className="mr-1 hidden sm:block" />
-            <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="rounded-lg p-2 hover:bg-white/10" aria-label="Toggle theme">{theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
-            <Button size="sm" variant="ghost" className="text-purple-100 hover:bg-white/10 hover:text-white" icon={Lock} onClick={() => { try { sessionStorage.removeItem('aasiom.private.unlocked'); } catch { /* ignore */ } setUnlocked(false); }}>Lock</Button>
-            <Button size="sm" variant="ghost" className="text-purple-100 hover:bg-white/10 hover:text-white" icon={LogOut} onClick={async () => { try { sessionStorage.removeItem('aasiom.private.unlocked'); } catch { /* ignore */ } await signOut(); nav('/'); }}>Sign out</Button>
+            <button onClick={() => setTheme(!sky.cleared ? 'light' : 'dark')} className="rounded-lg p-2 hover:bg-white/10" aria-label="Toggle theme">{!sky.cleared ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+            <Button size="sm" variant="ghost" className="text-[#D5DAE4] hover:bg-white/10 hover:text-white" icon={Lock} onClick={() => { try { sessionStorage.removeItem('aasiom.private.unlocked'); } catch { /* ignore */ } setUnlocked(false); }}>Lock</Button>
+            <Button size="sm" variant="ghost" className="text-[#D5DAE4] hover:bg-white/10 hover:text-white" icon={LogOut} onClick={async () => { try { sessionStorage.removeItem('aasiom.private.unlocked'); } catch { /* ignore */ } await signOut(); nav('/'); }}>Sign out</Button>
           </div>
         </div>
         <nav className="nav-scroll mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
           {PRIVATE_NAV.map((i) => (
-            <NavLink key={i.key} to={i.path} end={i.path === '/private'} className={({ isActive }) => cn('flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold', isActive ? 'bg-white text-purple-900' : 'text-purple-100 hover:bg-white/10')}>
+            <NavLink key={i.key} to={i.path} end={i.path === '/private'} className={({ isActive }) => cn('flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold', isActive ? 'bg-[#F6EFE1] text-[#14223D]' : 'text-[#D5DAE4] hover:bg-white/10')}>
               <i.icon className="h-3.5 w-3.5" />{i.label}
             </NavLink>
           ))}
@@ -47,6 +49,7 @@ export function PrivateShell() {
 }
 
 function PrivateUnlock({ onUnlock }: { onUnlock: () => void }) {
+  const { sky } = useApp();
   const [busy, setBusy] = useState(false);
   const [fails, setFails] = useState(0);
   const [cooldown, setCooldown] = useState(0);
@@ -56,18 +59,20 @@ function PrivateUnlock({ onUnlock }: { onUnlock: () => void }) {
     setTimeout(() => { setBusy(false); onUnlock(); }, 900);
   };
   return (
-    <div className="grid min-h-full place-items-center bg-gradient-to-br from-[#1d0b33] via-[#2e1150] to-[#4c1d7a] p-6 text-white">
-      <div className="w-full max-w-sm text-center">
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white/10"><ShieldCheck className="h-8 w-8" /></div>
+    <div className="relative flex min-h-full flex-col items-center justify-center overflow-hidden px-4 pb-28 pt-8" style={{ backgroundColor: sceneSky(sky.period, sky.rain) }}>
+      <CityScene period={sky.period} rain={sky.rain} className="absolute inset-x-0 bottom-0 h-[70%] w-full" />
+      <div className="clay relative w-full max-w-md p-8 text-center">
+        <div className="clay-tile face-plum mx-auto h-16 w-16 rounded-2xl"><ShieldCheck className="h-8 w-8" /></div>
         <h1 className="mt-5 text-2xl font-bold">Private Wealth & Life</h1>
-        <p className="mt-1 text-sm text-purple-200">Separate app with its own identity and client-held keys. No official data enters here.</p>
-        <button onClick={unlock} disabled={busy || !!cooldown} className="mx-auto mt-10 grid h-28 w-28 place-items-center rounded-full bg-white/10 ring-4 ring-white/20 transition hover:bg-white/15 disabled:opacity-50">
+        <p className="mt-1 text-sm text-muted">Separate app with its own identity and client-held keys. No official data enters here.</p>
+        <button aria-label="Unlock" onClick={unlock} disabled={busy || !!cooldown} className="mx-auto clay-btn mt-8 !flex h-28 w-28 !rounded-full !px-0">
           {busy ? <Loader2 className="h-12 w-12 animate-spin" /> : <Fingerprint className="h-14 w-14" />}
         </button>
         <p className="mt-4 text-sm font-medium">{busy ? 'Decrypting…' : cooldown ? `Too many attempts — wait ${cooldown}s` : 'Unlock with passkey or biometrics'}</p>
-        <button className="mt-8 text-xs text-purple-200 underline" onClick={() => { const n = fails + 1; setFails(n); if (n >= 3) { setCooldown(30); const t = setInterval(() => setCooldown((c) => { if (c <= 1) { clearInterval(t); setFails(0); return 0; } return c - 1; }), 1000); } }}>Simulate a failed attempt ({fails}/3)</button>
-        <p className="mt-2 text-xs text-purple-300"><KeyRound className="mr-1 inline h-3 w-3" />Recovery uses your offline recovery kit</p>
+        <button className="mt-8 text-xs text-muted underline" onClick={() => { const n = fails + 1; setFails(n); if (n >= 3) { setCooldown(30); const t = setInterval(() => setCooldown((c) => { if (c <= 1) { clearInterval(t); setFails(0); return 0; } return c - 1; }), 1000); } }}>Simulate a failed attempt ({fails}/3)</button>
+        <p className="mt-2 text-xs text-muted"><KeyRound className="mr-1 inline h-3 w-3" />Recovery uses your offline recovery kit</p>
       </div>
+      <SkyToggle sky={sky} className="absolute bottom-6 right-6" />
     </div>
   );
 }

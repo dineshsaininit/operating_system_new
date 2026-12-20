@@ -67,7 +67,7 @@ export function PAConsole() {
         </Card>
 
         <Card>
-          <CardHeader title="Silent whisper" subtitle="Generic text on lock screen and watch" icon={Send} iconClass="bg-indigo-500/10 text-indigo-600" />
+          <CardHeader title="Silent whisper" subtitle="Generic text on lock screen and watch" icon={Send} />
           <div className="space-y-3 p-5">
             <Field label="Type"><Select value={whisper} onChange={(e) => setWhisper(e.target.value)}>{WHISPERS.map((w) => <option key={w}>{w}</option>)}</Select></Field>
             <Field label="Optional note" hint="Shown only after unlock"><Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></Field>

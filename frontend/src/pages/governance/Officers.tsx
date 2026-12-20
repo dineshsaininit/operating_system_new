@@ -190,7 +190,7 @@ export function CsrProjectDetail() {
         <div className="flex items-center">
           {STAGES.map((s, i) => (
             <div key={s} className="flex flex-1 items-center">
-              <div className="flex flex-col items-center gap-1.5"><div className={cn('grid h-8 w-8 place-items-center rounded-full text-xs font-bold', i <= si ? 'bg-gov text-white' : 'bg-surface-2 text-muted ring-1 ring-line')}>{i < si ? <Check className="h-4 w-4" /> : i + 1}</div><span className={cn('hidden text-center text-[11px] sm:block', i === si ? 'font-semibold' : 'text-muted')}>{s}</span></div>
+              <div className="flex flex-col items-center gap-1.5"><div className={cn('grid h-8 w-8 place-items-center rounded-full text-xs font-bold', i <= si ? 'bg-gov text-on-primary' : 'bg-surface-2 text-muted ring-1 ring-line')}>{i < si ? <Check className="h-4 w-4" /> : i + 1}</div><span className={cn('hidden text-center text-[11px] sm:block', i === si ? 'font-semibold' : 'text-muted')}>{s}</span></div>
               {i < STAGES.length - 1 && <div className={cn('mx-1 h-0.5 flex-1', i < si ? 'bg-gov' : 'bg-line')} />}
             </div>
           ))}

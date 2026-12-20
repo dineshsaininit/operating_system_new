@@ -48,7 +48,7 @@ export function EmergencyMode() {
       ) : (
         <>
           <div className="mb-5 overflow-hidden rounded-2xl border-2 border-danger bg-red-500/[0.06]">
-            <div className="flex flex-wrap items-center gap-4 bg-danger px-5 py-3 text-white"><Siren className="h-6 w-6 animate-pulse" /><div className="flex-1"><p className="text-lg font-bold">{em.title}</p><p className="text-sm text-red-100">{em.kind} · declared {relative(em.declaredAt!)} by {em.declaredBy?.replace(' (synthetic)', '')}</p></div><Badge className="bg-white/20 text-white ring-white/30">ACTIVE</Badge></div>
+            <div className="flex flex-wrap items-center gap-4 bg-[#9B2622] px-5 py-3 text-white"><Siren className="h-6 w-6 animate-pulse" /><div className="flex-1"><p className="text-lg font-bold">{em.title}</p><p className="text-sm text-red-100">{em.kind} · declared {relative(em.declaredAt!)} by {em.declaredBy?.replace(' (synthetic)', '')}</p></div><Badge className="bg-white/20 text-white ring-white/30">ACTIVE</Badge></div>
             <p className="px-5 py-3 text-sm">{em.summary}</p>
           </div>
           <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -281,7 +281,7 @@ export function DecisionLog() {
         <div className="space-y-3">
           {list.map((d) => (
             <Card key={d.id} className="flex flex-wrap items-start gap-4 p-5">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-500/10 text-indigo-600"><ScrollText className="h-5 w-5" /></div>
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><ScrollText className="h-5 w-5" /></div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{d.title}</p><Badge tone={d.status === 'confirmed' ? 'green' : 'amber'}>{d.status}</Badge><Badge>record only</Badge></div>
                 <p className="mt-1 text-sm text-muted">Basis: {d.basis}</p>

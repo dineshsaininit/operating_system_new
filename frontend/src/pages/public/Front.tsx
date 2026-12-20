@@ -13,7 +13,8 @@ import type { CityNotice, NoticeSeverity } from '@/shared/officeTypes';
 import type { StringKey } from '@/i18n/strings';
 import { tFront, type FrontKey } from '@/i18n/frontStrings';
 import { tSignIn } from '@/i18n/signInStrings';
-import { CityScene, rainWarningIn, sceneIsDark, sceneSky, useKolkataPeriod } from '@/components/CityScene';
+import { CityScene, sceneIsDark, sceneSky } from '@/components/CityScene';
+import { SkyToggle } from '@/components/Sky';
 import { ClayIcon } from '@/components/ClayIcon';
 import { LoadingBlock, fmtWhen } from '@/components/officer';
 import { SyntheticStrip } from '@/components/layout/AppShell';
@@ -27,11 +28,10 @@ const SEVERITY_TEXT: Record<NoticeSeverity, string> = { severe: 'text-danger', m
 const useNotices = () => useApi(() => officeApi.notices.list(), []);
 
 export default function Front() {
-  const { lang } = useApp();
+  const { lang, sky } = useApp();
   const ft = (k: FrontKey) => tFront(k, lang);
-  const period = useKolkataPeriod();
+  const { period, rain } = sky;
   const notices = useNotices();
-  const rain = rainWarningIn(notices.data?.notices);
   const dark = sceneIsDark(period);
 
   return (
@@ -39,7 +39,7 @@ export default function Front() {
       <SyntheticStrip />
       <PublicHeader wide />
       <main id="main" className="flex-1">
-        <section aria-labelledby="front-title" className="relative overflow-hidden" style={{ background: sceneSky(period, rain) }}>
+        <section aria-labelledby="front-title" className="relative overflow-hidden" style={{ backgroundColor: sceneSky(period, rain) }}>
           {/* The headline overlaps only the empty sky at the top of the scene. */}
           <div className="relative z-10 mx-auto max-w-6xl px-4 pt-9 sm:px-6 sm:pt-14" style={{ marginBottom: `calc(${SCENE_H} * -0.34)` }}>
             <h1 id="front-title" className={cn('max-w-[22ch] text-balance text-[2.15rem] font-bold leading-[1.06] sm:text-5xl lg:text-[3.5rem]', dark ? 'text-[#FFF8EC]' : 'text-[#14223D]')}>
@@ -48,6 +48,9 @@ export default function Front() {
             <p className={cn('mt-4 max-w-[36rem] text-lg leading-relaxed', dark ? 'text-[#EAE2D3]' : 'text-[#2A3550]')}>{ft('heroBody')}</p>
           </div>
           <CityScene period={period} rain={rain} className="w-full" style={{ height: SCENE_H }} />
+          <div className="absolute inset-x-0 bottom-16 z-10 mx-auto flex max-w-6xl justify-end px-4 sm:bottom-36 sm:px-6">
+            <SkyToggle sky={sky} big />
+          </div>
         </section>
 
         <Doors />
@@ -94,10 +97,10 @@ function Doors() {
       <div className="grid items-end gap-4 lg:grid-cols-[1.3fr_1fr_1fr] lg:gap-5">
         {/* 1. The main door: request a meeting */}
         <section aria-labelledby="door-request" className="rounded-[1.75rem] p-6 sm:p-8"
-          style={{ color: cream, background: 'linear-gradient(165deg, #3A8463 0%, #26684C 55%, #1F5A41 100%)', boxShadow: 'inset 2px 3px 0 rgb(255 255 255 / .2), inset -2px -5px 10px rgb(0 0 0 / .18), 0 24px 40px -22px rgb(20 50 30 / .8), 0 3px 6px rgb(20 40 20 / .15)' }}>
+          style={{ color: cream, background: 'linear-gradient(165deg, #317556 0%, #26684C 55%, #1F5A41 100%)', boxShadow: 'inset 2px 3px 0 rgb(255 255 255 / .2), inset -2px -5px 10px rgb(0 0 0 / .18), 0 24px 40px -22px rgb(20 50 30 / .8), 0 3px 6px rgb(20 40 20 / .15)' }}>
           <ClayIcon name="letter" className="h-14 w-14" />
           <h2 id="door-request" className="mt-4 text-3xl font-bold sm:text-[2.1rem]">{t('requestMeeting')}</h2>
-          <p className="mt-2 max-w-md text-base leading-relaxed opacity-95">{ft('doorRequestBody')}</p>
+          <p className="mt-2 max-w-md text-base leading-relaxed">{ft('doorRequestBody')}</p>
           <Link to="/public/request" className="clay-btn clay-btn-paper mt-6 w-full sm:w-auto">{ft('doorRequestAction')}<ArrowRight className="h-5 w-5" aria-hidden /></Link>
         </section>
 
